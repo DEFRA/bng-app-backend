@@ -39,7 +39,7 @@ services:
 
   ################################################################################
 
-  cdp-node-backend-template:
+  bng-app-backend:
     build:
       context: .
       target: development
