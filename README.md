@@ -64,8 +64,10 @@ npm install
 Install git hooks (optional)
 
 ```bash
-npm run git:hooks
+npm run setup:husky
 ```
+
+Run this once after `npm install`. `.npmrc` sets `ignore-scripts=true`, so npm won't set up the hooks for you.
 
 ### Development
 
