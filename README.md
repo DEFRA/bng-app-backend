@@ -4,6 +4,7 @@ Core delivery platform Node.js Backend Template.
 
 - [Requirements](#requirements)
   - [Node.js](#nodejs)
+  - [Gitleaks](#gitleaks)
 - [Local development](#local-development)
   - [Setup](#setup)
   - [Development](#development)
@@ -39,6 +40,14 @@ To use the correct version of Node.js for this application, via nvm:
 cd bng-app-backend
 nvm use
 ```
+
+### Gitleaks
+
+The pre-commit git hook runs [Gitleaks](https://github.com/gitleaks/gitleaks) to stop secrets being committed. Install
+it from the [Gitleaks releases page](https://github.com/gitleaks/gitleaks/releases), or with a package manager such as
+Homebrew (`brew install gitleaks`). It needs version 8.19 or later.
+
+If Gitleaks reports something that is not a secret, add it to the allowlist in `.gitleaks.toml`.
 
 ## Local development
 

@@ -1,0 +1,11 @@
+# Gitleaks config, used by the pre-commit git hook. See README.md.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Files that are not ours or are generated"
+paths = [
+  '''node_modules/''',
+  '''coverage/''',
+  '''package-lock\.json''',
+]
