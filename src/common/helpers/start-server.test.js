@@ -5,23 +5,25 @@ describe('#startServer', () => {
   let hapiServerSpy
   let startServerImport
   let createServerImport
+  let server
 
   beforeAll(async () => {
-    vi.stubEnv('PORT', '3098')
+    process.env.PORT = '3098'
     createServerImport = await import('#/server.js')
     startServerImport = await import('./start-server.js')
 
-    createServerSpy = vi.spyOn(createServerImport, 'createServer')
-    hapiServerSpy = vi.spyOn(hapi, 'server')
+    createServerSpy = jest.spyOn(createServerImport, 'createServer')
+    hapiServerSpy = jest.spyOn(hapi, 'server')
   })
 
-  afterAll(() => {
-    vi.resetAllMocks()
+  afterAll(async () => {
+    jest.resetAllMocks()
+    await server?.stop()
   })
 
   describe('When server starts', () => {
     test('Should start up server as expected', async () => {
-      await startServerImport.startServer()
+      server = await startServerImport.startServer()
 
       expect(createServerSpy).toHaveBeenCalled()
       expect(hapiServerSpy).toHaveBeenCalled()
