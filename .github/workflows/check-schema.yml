@@ -1,0 +1,72 @@
+name: Check Liquibase Schema
+
+# From CDP's docs ("How do I test my schema migrations?"); CDP's own
+# cdp-sbom-explorer-backend has the same file. With these changes:
+# - the database is Postgres 16 with PostGIS, because our tables need PostGIS
+#   and CDP's Postgres is version 16,
+# - actions/checkout is v7, as in this repo's other workflows,
+# - the shell variables are quoted, as shellcheck asks.
+# It also unzips the boundary data into changelog/ first, as publish.yml does.
+
+on:
+  pull_request:
+
+env:
+  LIQUIBASE_VERSION: 5.0.1
+
+  POSTGRES_USER: liquibase
+  POSTGRES_PASSWORD: liquibase
+  POSTGRES_DB: liquibase
+
+  LIQUIBASE_CHANGELOG_PATH: db.changelog.xml
+
+jobs:
+  liquibase-update:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.5-alpine
+        env:
+          POSTGRES_USER: ${{ env.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD }}
+          POSTGRES_DB: ${{ env.POSTGRES_DB }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U liquibase"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install Liquibase
+        run: |
+          mkdir -p ./liquibase
+          curl -sL "https://github.com/liquibase/liquibase/releases/download/v${LIQUIBASE_VERSION}/liquibase-${LIQUIBASE_VERSION}.tar.gz" | tar xz -C ./liquibase
+          ./liquibase/liquibase lpm add postgresql --global
+
+      - name: Unzip the boundary data
+        run: scripts/unzip-boundary-data.sh
+
+      - name: Validate Liquibase changelog
+        run: |
+          ./liquibase/liquibase \
+            --searchPath=./changelog \
+            --changeLogFile="${LIQUIBASE_CHANGELOG_PATH}" \
+            --url=jdbc:postgresql://localhost:5432/"${POSTGRES_DB}" \
+            --username="${POSTGRES_USER}" \
+            --password="${POSTGRES_PASSWORD}" \
+            validate
+
+      - name: Run Liquibase update
+        run: |
+          ./liquibase/liquibase \
+            --searchPath=./changelog \
+            --changeLogFile="${LIQUIBASE_CHANGELOG_PATH}" \
+            --url=jdbc:postgresql://localhost:5432/"${POSTGRES_DB}" \
+            --username="${POSTGRES_USER}" \
+            --password="${POSTGRES_PASSWORD}" \
+            update

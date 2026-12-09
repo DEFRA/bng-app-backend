@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+  <changeSet id="1.0-tag" author="bng-app-backend">
+    <tagDatabase tag="v1.0.0" />
+  </changeSet>
+
+  <!--
+    The baseline: BNG's database schema as it was in biodiversity-net-gain-service v1.197.0,
+    instead of its 32 Slonik migrations. Made with
+      pg_dump schema-only, no owners and no privileges
+    from a database built with those migrations, then changed only as follows:
+      - everything is in the public schema, so the bng schema and the bng. prefix are gone,
+      - Slonik's history table and its slonik_tools schema are gone: Liquibase keeps its own history,
+      - the empty topology schema left by dropping postgis_topology is gone: CDP installs postgis_topology,
+      - psql commands and session settings are gone: they are for restoring a dump, not part of the schema,
+      - comments on the extensions are gone: only an extension's owner can comment on it, and on CDP that isn't us.
+    The extensions are created only if missing: CDP already has both. The PostGIS image used locally and in
+    check-schema.yml has postgis but not uuid-ossp.
+    The England boundary data is not in a schema-only dump; it is loaded by a later changeset.
+  -->
+  <changeSet id="1.0-baseline-schema" author="bng-app-backend">
+    <sql splitStatements="false"><![CDATA[
+CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA public;
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
+
+CREATE TYPE application_type AS ENUM (
+    'Registration',
+    'Allocation',
+    'CreditsPurchase',
+    'CombinedCase'
+);
+
+CREATE FUNCTION fn_is_point_in_england_27700(_easting numeric, _northing numeric) RETURNS boolean
+    LANGUAGE plpgsql
+    AS $$
+  BEGIN
+    IF EXISTS (
+      SELECT 1
+      FROM nation_boundary_27700
+      WHERE st_intersects(st_setsrid(st_makepoint(_easting, _northing), 27700), geometry)
+      AND nation = 'England'
+    )
+    THEN
+      RETURN true;
+    ELSE
+      RETURN false;
+    END IF;
+  END;
+$$;
+
+CREATE FUNCTION fn_is_polygon_in_england_only_27700(_boundaryasgeojson text) RETURNS boolean
+    LANGUAGE plpgsql
+    AS $$
+  BEGIN
+    IF EXISTS (
+      SELECT
+        1
+      FROM (
+        SELECT
+	        nation,
+	        COUNT(nation) OVER () AS row_count
+        FROM
+	        nation_boundary_27700
+        WHERE
+	        st_intersects(st_setsrid(st_geomfromgeojson(_boundaryAsGeoJson), 27700), geometry)
+      ) n
+      WHERE
+        n.nation = 'England'
+        AND n.row_count = 1
+    )
+    THEN
+      RETURN true;
+    ELSE
+      RETURN false;
+    END IF;
+  END;
+$$;
+
+CREATE FUNCTION fn_random_string(length integer) RETURNS text
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+  chars text[] := '{0,1,2,3,4,5,6,7,8,9,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z}';
+  result text := '';
+  i integer := 0;
+BEGIN
+  IF LENGTH < 0 THEN
+    raise exception 'Given length cannot be less than 0';
+  END IF;
+  FOR i in 1..LENGTH LOOP
+    result := result || chars[1+random()*(array_length(chars, 1)-1)];
+  END LOOP;
+  RETURN result;
+END;
+$$;
+
+CREATE TABLE application_reference (
+    application_reference_id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    application_reference character varying(18) DEFAULT NULL::character varying,
+    contact_id uuid NOT NULL,
+    application_type application_type NOT NULL,
+    date_of_expiry_notification timestamp with time zone,
+    date_created timestamp with time zone DEFAULT (now() AT TIME ZONE 'utc'::text),
+    organisation_id uuid,
+    project_name text
+);
+
+CREATE TABLE application_session (
+    application_session_id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    application_reference character varying(18) NOT NULL,
+    application_session json NOT NULL,
+    date_of_expiry_notification timestamp with time zone,
+    date_created timestamp with time zone DEFAULT (now() AT TIME ZONE 'utc'::text),
+    date_modified timestamp with time zone DEFAULT (now() AT TIME ZONE 'utc'::text)
+);
+
+CREATE TABLE application_status (
+    application_status_id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    application_reference character varying(20),
+    application_status character varying(20),
+    date_created timestamp with time zone DEFAULT (now() AT TIME ZONE 'utc'::text),
+    date_modified timestamp with time zone DEFAULT (now() AT TIME ZONE 'utc'::text)
+);
+
+CREATE TABLE nation_boundary_27700 (
+    ogc_fid uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    nation character varying(8) NOT NULL,
+    geometry public.geometry(MultiPolygon,27700) NOT NULL
+);
+
+ALTER TABLE ONLY application_reference
+    ADD CONSTRAINT pk_application_reference_application_reference_id PRIMARY KEY (application_reference_id);
+
+ALTER TABLE ONLY application_session
+    ADD CONSTRAINT pk_application_session_application_session_id PRIMARY KEY (application_session_id);
+
+ALTER TABLE ONLY application_status
+    ADD CONSTRAINT pk_application_status_application_status_id PRIMARY KEY (application_status_id);
+
+ALTER TABLE ONLY nation_boundary_27700
+    ADD CONSTRAINT pk_nation_boundary_27700_ogc_fid PRIMARY KEY (ogc_fid);
+
+ALTER TABLE ONLY application_reference
+    ADD CONSTRAINT uq_application_reference_application_reference UNIQUE (application_reference);
+
+ALTER TABLE ONLY application_session
+    ADD CONSTRAINT uq_application_session_application_reference UNIQUE (application_reference);
+
+CREATE INDEX ix_application_reference_application_reference ON application_reference USING btree (application_reference);
+
+CREATE INDEX ix_application_reference_contact_id_application_type ON application_reference USING btree (contact_id, application_type);
+
+CREATE INDEX ix_application_session_application_reference ON application_session USING btree (application_reference);
+
+CREATE INDEX ix_application_session_date_modified ON application_session USING btree (date_modified);
+
+CREATE INDEX ix_application_status_application_reference ON application_status USING btree (application_reference);
+
+CREATE INDEX ix_nation_boundary_27700_geometry ON nation_boundary_27700 USING gist (geometry);
+
+ALTER TABLE nation_boundary_27700 CLUSTER ON ix_nation_boundary_27700_geometry;
+
+ALTER TABLE ONLY application_session
+    ADD CONSTRAINT fk_application_reference FOREIGN KEY (application_reference) REFERENCES application_reference(application_reference);
+
+ALTER TABLE ONLY application_status
+    ADD CONSTRAINT fk_application_reference FOREIGN KEY (application_reference) REFERENCES application_reference(application_reference);
+]]></sql>
+  </changeSet>
+</databaseChangeLog>

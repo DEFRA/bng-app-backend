@@ -9,3 +9,6 @@ coverage
 .cache
 .eslintcache
 .env
+
+# Unzipped by scripts/unzip-boundary-data.sh; the zipped copy is in data/
+changelog/nation-boundary-27700.csv
