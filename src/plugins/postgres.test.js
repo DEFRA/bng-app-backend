@@ -9,21 +9,9 @@ const mockEnd = jest.fn()
 const mockOn = jest.fn()
 const mockGetAuthToken = jest.fn()
 
-jest.mock('pg-pool', () =>
-  jest.fn().mockImplementation(() => ({
-    query: mockQuery,
-    end: mockEnd,
-    on: mockOn
-  }))
-)
-jest.mock('@aws-sdk/rds-signer', () => ({
-  Signer: jest.fn().mockImplementation(() => ({
-    getAuthToken: mockGetAuthToken
-  }))
-}))
-jest.mock('@aws-sdk/credential-providers', () => ({
-  fromNodeProviderChain: jest.fn().mockReturnValue('mock-credentials')
-}))
+jest.mock('pg-pool')
+jest.mock('@aws-sdk/rds-signer')
+jest.mock('@aws-sdk/credential-providers')
 
 const options = {
   host: 'db.example.com',
@@ -63,6 +51,13 @@ describe('#postgres', () => {
   let server
 
   beforeEach(() => {
+    Pool.mockImplementation(() => ({
+      query: mockQuery,
+      end: mockEnd,
+      on: mockOn
+    }))
+    Signer.mockImplementation(() => ({ getAuthToken: mockGetAuthToken }))
+    fromNodeProviderChain.mockReturnValue('mock-credentials')
     mockQuery.mockResolvedValue({ rows: [] })
     mockEnd.mockResolvedValue()
   })

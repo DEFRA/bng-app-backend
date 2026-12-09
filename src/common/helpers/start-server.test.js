@@ -1,13 +1,15 @@
 import hapi from '@hapi/hapi'
 
 // The server checks its Postgres connection when it starts; these tests don't
-// need a database
-jest.mock('pg-pool', () =>
-  jest.fn().mockImplementation(() => ({
-    query: jest.fn().mockResolvedValue({ rows: [] }),
-    end: jest.fn().mockResolvedValue(),
-    on: jest.fn()
-  }))
+// need a database. A plain class, not a jest.fn, so resetMocks leaves it alone.
+jest.mock(
+  'pg-pool',
+  () =>
+    class FakePool {
+      query = async () => ({ rows: [] })
+      end = async () => {}
+      on() {}
+    }
 )
 
 describe('#startServer', () => {
@@ -21,13 +23,14 @@ describe('#startServer', () => {
     process.env.PORT = '3098'
     createServerImport = await import('#/server.js')
     startServerImport = await import('./start-server.js')
+  })
 
+  beforeEach(() => {
     createServerSpy = jest.spyOn(createServerImport, 'createServer')
     hapiServerSpy = jest.spyOn(hapi, 'server')
   })
 
   afterAll(async () => {
-    jest.resetAllMocks()
     await server?.stop()
   })
 
