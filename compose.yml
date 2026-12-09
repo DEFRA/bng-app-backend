@@ -28,12 +28,15 @@ services:
     ports:
       - '5432:5432'
     environment:
-      POSTGRES_USER: postgres
+      POSTGRES_USER: bng_app_backend
       POSTGRES_PASSWORD: password
       POSTGRES_DB: bng_app_backend
     healthcheck:
       test:
-        ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d bng_app_backend']
+        [
+          'CMD-SHELL',
+          'pg_isready -h 127.0.0.1 -U bng_app_backend -d bng_app_backend'
+        ]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -59,7 +62,7 @@ services:
     entrypoint: ['/liquibase/liquibase']
     command:
       - --url=jdbc:postgresql://postgis:5432/bng_app_backend
-      - --username=postgres
+      - --username=bng_app_backend
       - --password=password
       - --changelog-file=changelog/db.changelog.xml
       - update

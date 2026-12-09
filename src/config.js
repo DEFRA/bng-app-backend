@@ -101,7 +101,7 @@ export const config = convict({
     user: {
       doc: 'Postgres user',
       format: String,
-      default: 'postgres',
+      default: 'bng_app_backend',
       env: 'DB_USER'
     },
     iamAuthentication: {

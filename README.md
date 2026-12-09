@@ -133,7 +133,7 @@ use the pool as `request.pg`.
 | `DB_HOST`               | The database's writer endpoint                 | `localhost`, or `postgis` inside Compose |
 | `DB_PORT`               | `5432`                                         | `5432`                                   |
 | `DB_DATABASE`           | `bng_app_backend`                              | `bng_app_backend`                        |
-| `DB_USER`               | `bng_app_backend`                              | `postgres`                               |
+| `DB_USER`               | `bng_app_backend`                              | `bng_app_backend`                        |
 | `DB_IAM_AUTHENTICATION` | `true`: logs in with a token from RDS          | `false`                                  |
 | `DB_LOCAL_PASSWORD`     | Not used                                       | `password`, as set in `compose.yml`      |
 | `DB_SSL`                | `true`: TLS with the certificates CDP provides | `false`                                  |
