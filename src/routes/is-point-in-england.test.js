@@ -45,6 +45,8 @@ describe('is Point In England', () => {
     const res = await postPoint({})
 
     expect(res.statusCode).toEqual(400)
+    expect(JSON.parse(res.payload)).toEqual({})
+    expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
     expect(isPointInEngland).not.toHaveBeenCalled()
   })
 
@@ -52,6 +54,8 @@ describe('is Point In England', () => {
     const res = await postPoint({ point: { northing: 1000 } })
 
     expect(res.statusCode).toEqual(400)
+    expect(JSON.parse(res.payload)).toEqual({})
+    expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
     expect(isPointInEngland).not.toHaveBeenCalled()
   })
 
@@ -59,6 +63,8 @@ describe('is Point In England', () => {
     const res = await postPoint({ point: { easting: 1000 } })
 
     expect(res.statusCode).toEqual(400)
+    expect(JSON.parse(res.payload)).toEqual({})
+    expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
     expect(isPointInEngland).not.toHaveBeenCalled()
   })
 
@@ -69,8 +75,8 @@ describe('is Point In England', () => {
 
     expect(res.statusCode).toEqual(400)
     expect(JSON.parse(res.payload)).toEqual({
-      code: '23505',
-      detail: 'Key (application_reference)=(BNGREG-JDSJ3-A4LI9) already exists.'
+      code: 'XX000',
+      detail: 'mock database error detail'
     })
     expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
   })

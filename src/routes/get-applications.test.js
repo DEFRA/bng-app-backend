@@ -177,6 +177,8 @@ describe('Get Applications', () => {
     })
 
     expect(res.statusCode).toEqual(400)
+    expect(JSON.parse(res.payload)).toEqual({})
+    expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
     expect(
       getApplicationCountByContactIdAndOrganisationId
     ).not.toHaveBeenCalled()
@@ -189,6 +191,8 @@ describe('Get Applications', () => {
     const res = await postGetApplications({ contactId: 'mock contact ID' })
 
     expect(res.statusCode).toEqual(400)
+    expect(JSON.parse(res.payload)).toEqual({})
+    expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
     expect(
       getApplicationCountByContactIdAndOrganisationId
     ).not.toHaveBeenCalled()
@@ -209,8 +213,8 @@ describe('Get Applications', () => {
 
     expect(res.statusCode).toEqual(400)
     expect(JSON.parse(res.payload)).toEqual({
-      code: '23505',
-      detail: 'Key (application_reference)=(BNGREG-JDSJ3-A4LI9) already exists.'
+      code: 'XX000',
+      detail: 'mock database error detail'
     })
     expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
     expect(

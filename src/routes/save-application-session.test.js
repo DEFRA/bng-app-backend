@@ -159,11 +159,13 @@ describe('Save Application Session', () => {
   })
 
   // The requests the webapp sends on a journey's first save. Starting a
-  // journey clears the session and sets only the application type
-  // (webapp/src/utils/new-application.js), so the first save has no reference
-  // key at all. The webapp then stores the returned reference under the
-  // application type's key (webapp/src/plugins/on-post-handler.js). It also
-  // sends the organisation ID when the user represents an organisation.
+  // journey clears the session and sets only the application type, so the
+  // first save has no reference key at all. Before saving, the webapp adds the
+  // contact ID, and the organisation ID when the user represents an
+  // organisation. It then stores the returned reference under the application
+  // type's key. See, in bng-service-migration:
+  // packages/webapp/src/utils/new-application.js
+  // packages/webapp/src/plugins/on-post-handler.js
   describe('With the requests the webapp sends on the first save', () => {
     test.each(newReferenceCases)(
       'Should generate a reference when a valid $applicationType request with no reference is saved',
@@ -205,7 +207,8 @@ describe('Save Application Session', () => {
   })
 
   // A combined case keeps its project name under the same key as an
-  // allocation (webapp/src/utils/combined-case-application.js)
+  // allocation. See, in bng-service-migration:
+  // packages/webapp/src/utils/combined-case-application.js
   test('Should update a project name when a valid request is saved using a contact ID and application type CombinedCase', async () => {
     const session = {
       'contact-id': 'mock-contact-id',
@@ -277,6 +280,8 @@ describe('Save Application Session', () => {
     })
 
     expect(res.statusCode).toEqual(400)
+    expect(JSON.parse(res.payload)).toEqual({})
+    expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
     expect(createApplicationReference).not.toHaveBeenCalled()
     expect(createCreditsAppReference).not.toHaveBeenCalled()
     expect(updateProjectName).not.toHaveBeenCalled()
@@ -290,6 +295,8 @@ describe('Save Application Session', () => {
     })
 
     expect(res.statusCode).toEqual(400)
+    expect(JSON.parse(res.payload)).toEqual({})
+    expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
     expect(createApplicationReference).not.toHaveBeenCalled()
     expect(createCreditsAppReference).not.toHaveBeenCalled()
     expect(updateProjectName).not.toHaveBeenCalled()
@@ -338,8 +345,8 @@ describe('Save Application Session', () => {
 
     expect(res.statusCode).toEqual(400)
     expect(JSON.parse(res.payload)).toEqual({
-      code: '23505',
-      detail: 'Key (application_reference)=(BNGREG-JDSJ3-A4LI9) already exists.'
+      code: 'XX000',
+      detail: 'mock database error detail'
     })
     expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
   })
