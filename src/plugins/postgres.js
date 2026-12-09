@@ -72,18 +72,25 @@ export const postgres = {
         server.logger.error(error, 'Postgres connection error')
       })
 
-      // Check the connection now, as CDP's example does, so wrong settings stop
-      // the service starting instead of showing up later
-      await pool.query('SELECT 1')
-      server.logger.info('Connected to Postgres')
+      let keepAlive
 
-      const keepAlive = setInterval(() => {
-        pool.query('SELECT 1').catch((error) => {
-          server.logger.warn(error, 'Postgres keep-alive query failed')
-        })
-      }, keepAliveIntervalMillis)
-      // Don't let the timer alone keep Node running
-      keepAlive.unref()
+      // Connect in onPreStart, when every plugin has registered, not here.
+      // If a plugin registered after this one threw, nothing could stop the
+      // server, so an open connection would stop Node exiting.
+      server.ext('onPreStart', async () => {
+        // Check the connection, as CDP's example does, so wrong settings stop
+        // the service starting instead of showing up later
+        await pool.query('SELECT 1')
+        server.logger.info('Connected to Postgres')
+
+        keepAlive = setInterval(() => {
+          pool.query('SELECT 1').catch((error) => {
+            server.logger.warn(error, 'Postgres keep-alive query failed')
+          })
+        }, keepAliveIntervalMillis)
+        // Don't let the timer alone keep Node running
+        keepAlive.unref()
+      })
 
       // onPostStop, not the 'stop' event: server.stop() waits for it
       server.ext('onPostStop', async () => {

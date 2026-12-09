@@ -103,19 +103,27 @@ describe('#postgres', () => {
   })
 
   describe('Start-up check', () => {
-    test('Should run SELECT 1 when the plugin is registered', async () => {
+    test('Should not connect when the plugin is registered', async () => {
       server = await createTestServer()
+
+      expect(mockQuery).not.toHaveBeenCalled()
+    })
+
+    test('Should run SELECT 1 when the server starts', async () => {
+      server = await createTestServer()
+      await server.initialize()
 
       expect(mockQuery).toHaveBeenCalledTimes(1)
       expect(mockQuery).toHaveBeenCalledWith('SELECT 1')
       expect(mockLogger.info).toHaveBeenCalledWith('Connected to Postgres')
     })
 
-    test('Should fail to register when the database cannot be reached', async () => {
+    test('Should fail to start when the database cannot be reached', async () => {
       const error = new Error('Connection refused')
       mockQuery.mockRejectedValue(error)
+      server = await createTestServer()
 
-      await expect(createTestServer()).rejects.toThrow(error)
+      await expect(server.initialize()).rejects.toThrow(error)
     })
   })
 
@@ -171,6 +179,7 @@ describe('#postgres', () => {
     test('Should run SELECT 1 every minute', async () => {
       jest.useFakeTimers()
       server = await createTestServer()
+      await server.initialize()
       mockQuery.mockClear()
 
       jest.advanceTimersByTime(60 * 1000)
@@ -185,6 +194,7 @@ describe('#postgres', () => {
       jest.useFakeTimers()
       const error = new Error('Connection refused')
       server = await createTestServer()
+      await server.initialize()
       mockQuery.mockRejectedValue(error)
 
       // Let the rejected query's catch handler run
@@ -214,6 +224,7 @@ describe('#postgres', () => {
   test('Should stop the keep-alive and close the pool when the server stops', async () => {
     jest.useFakeTimers()
     server = await createTestServer()
+    await server.initialize()
     mockQuery.mockClear()
 
     await server.stop()
