@@ -1,7 +1,12 @@
 module.exports = {
   testEnvironment: 'node',
   testMatch: ['<rootDir>/src/**/*.test.js'],
+  // Before each test, forget every mock's calls and return values, and put
+  // back the real functions jest.spyOn replaced, so no test depends on what
+  // an earlier one set up
   clearMocks: true,
+  resetMocks: true,
+  restoreMocks: true,
   collectCoverage: true,
   collectCoverageFrom: ['<rootDir>/src/**/*.js'],
   coverageDirectory: '<rootDir>/coverage',

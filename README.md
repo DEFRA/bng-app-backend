@@ -14,6 +14,7 @@ Core delivery platform Node.js Backend Template.
   - [Update dependencies](#update-dependencies)
   - [Formatting](#formatting)
     - [Windows prettier issue](#windows-prettier-issue)
+  - [Postgres](#postgres)
 - [API endpoints](#api-endpoints)
 - [Development helpers](#development-helpers)
   - [Proxy](#proxy)
@@ -122,6 +123,26 @@ If you are having issues with formatting of line breaks on Windows update your g
 git config --global core.autocrlf false
 ```
 
+### Postgres
+
+The service connects to Postgres with the plugin in `src/plugins/postgres.js`, based on the one in CDP's docs. Routes
+use the pool as `request.pg`.
+
+| Variable                | On CDP                                         | Locally                                  |
+| :---------------------- | :--------------------------------------------- | :--------------------------------------- |
+| `DB_HOST`               | The database's writer endpoint                 | `localhost`, or `postgis` inside Compose |
+| `DB_PORT`               | `5432`                                         | `5432`                                   |
+| `DB_DATABASE`           | `bng_app_backend`                              | `bng_app_backend`                        |
+| `DB_USER`               | `bng_app_backend`                              | `bng_app_backend`                        |
+| `DB_IAM_AUTHENTICATION` | `true`: logs in with a token from RDS          | `false`                                  |
+| `DB_LOCAL_PASSWORD`     | Not used                                       | `password`, as set in `compose.yml`      |
+| `DB_SSL`                | `true`: TLS with the certificates CDP provides | `false`                                  |
+
+`DB_IAM_AUTHENTICATION` and `DB_SSL` are on by default when `NODE_ENV` is `production`. The service runs `SELECT 1`
+when it starts, and doesn't start if that fails. To run the service with `npm run dev` against the Compose database,
+start the database first (`docker compose up -d liquibase`) and set `DB_LOCAL_PASSWORD=password`, for example in
+`.env`.
+
 ## API endpoints
 
 | Endpoint       | Description |
@@ -162,12 +183,19 @@ A local environment with:
 
 - Floci for AWS services (S3, SQS, SNS etc)
 - Redis
+- Postgres with PostGIS, and Liquibase, which applies `changelog/` to it
 - This service.
 - A commented out frontend example.
 
+Liquibase loads the England boundary data, so unzip it first:
+
 ```bash
+npm run db:unzip-boundary-data
 docker compose up --build -d
 ```
+
+Liquibase runs each time the stack starts, and skips changesets it has already applied. The database is kept in the
+`postgis-data` volume; `docker compose down --volumes` removes it.
 
 Mock AWS resources can be created when Floci starts up by editing the scripts in `./compose/floci/start.d/`.
 
