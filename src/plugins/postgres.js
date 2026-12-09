@@ -26,7 +26,7 @@ const tcpKeepAliveInitialDelayMillis = 10 * 1000
 function createPasswordProvider(options, logger) {
   if (options.iamAuthentication) {
     return async () => {
-      logger.info('Requesting a new RDS login token')
+      logger.debug('Requesting a new RDS login token')
       const signer = new Signer({
         region: options.region,
         hostname: options.host,

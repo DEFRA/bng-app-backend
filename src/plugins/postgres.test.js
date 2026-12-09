@@ -37,7 +37,12 @@ const options = {
 }
 
 const mockSecureContext = { name: 'secure context' }
-const mockLogger = { info: jest.fn(), warn: jest.fn(), error: jest.fn() }
+const mockLogger = {
+  debug: jest.fn(),
+  info: jest.fn(),
+  warn: jest.fn(),
+  error: jest.fn()
+}
 
 async function createTestServer(pluginOptions = {}) {
   const server = Hapi.server()

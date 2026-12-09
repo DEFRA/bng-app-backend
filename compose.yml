@@ -55,16 +55,17 @@ services:
         condition: service_healthy
     volumes:
       - ./changelog:/liquibase/changelog:ro
-    # Uses the same arguments as CDP's example compose.yml, so it records the
-    # same changelog file names. Unlike the example, it runs Liquibase
-    # directly: this image's own entrypoint would change into changelog/ first
-    # and not find changelog/db.changelog.xml.
-    entrypoint: ['/liquibase/liquibase']
+    # Liquibase identifies a changeset partly by its file name, which depends
+    # on how Liquibase is called. With a relative path, the image changes into
+    # changelog/ and searches from there, so it records db.changelog-1.0.xml
+    # with no folder, as Apply Changelog and check-schema.yml do. CDP's example
+    # compose.yml passes changelog/db.changelog.xml, which records a different
+    # name.
     command:
       - --url=jdbc:postgresql://postgis:5432/bng_app_backend
       - --username=bng_app_backend
       - --password=password
-      - --changelog-file=changelog/db.changelog.xml
+      - --changelog-file=db.changelog.xml
       - update
     networks:
       - cdp-tenant
