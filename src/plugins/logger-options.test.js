@@ -1,11 +1,9 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest'
-
-vi.mock('@defra/cdp-auditing', () => ({ setAuditDestination: vi.fn() }))
+jest.mock('@defra/cdp-auditing', () => ({ setAuditDestination: jest.fn() }))
 
 const originalLogFormat = process.env.LOG_FORMAT
 
 beforeEach(() => {
-  vi.resetModules()
+  jest.resetModules()
   if (originalLogFormat === undefined) {
     delete process.env.LOG_FORMAT
   } else {

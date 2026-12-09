@@ -24,7 +24,7 @@ updates:
       tools:
         patterns:
           - 'husky'
-          - 'vitest'
+          - 'jest'
           - 'nodemon'
           - 'npm-run-all'
 

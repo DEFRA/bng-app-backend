@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+  <changeSet id="1.1-tag" author="bng-app-backend">
+    <tagDatabase tag="v1.1.0" />
+  </changeSet>
+
+  <!--
+    The England, Scotland and Wales boundaries: the same data BNG loads in
+    biodiversity-net-gain-service v1.197.0. Licence: data/NOTICE.
+    fn_is_point_in_england_27700 uses only England. Scotland and Wales are kept so the data matches
+    BNG's exactly; only fn_is_polygon_in_england_only_27700 uses them, and BNG never calls it.
+
+    The CSV holds each outline as hex, as BNG's own data file does. It was exported from a database
+    loaded with BNG's file, with this psql command (on one line, as psql needs):
+      \copy (select nation, geometry from bng.nation_boundary_27700 order by nation) to 'nation-boundary-27700.csv' csv header
+    then zipped with gzip -9n into data/. scripts/unzip-boundary-data.sh unzips it into changelog/
+    before Liquibase runs; the unzipped file is gitignored.
+
+    loadData rather than an INSERT in SQL: Liquibase reads SQL with its own parser, which takes time
+    that grows with the square of a single value's length, too slow for outlines of up to 49 MB.
+    loadData reads the CSV without that parser. The geometry column's type is OTHER so the hex is
+    passed to Postgres as it is, and Postgres turns it into a geometry.
+  -->
+  <changeSet id="1.1-nation-boundary-data" author="bng-app-backend">
+    <loadData file="nation-boundary-27700.csv" relativeToChangelogFile="true" tableName="nation_boundary_27700">
+      <column name="nation" type="STRING" />
+      <column name="geometry" type="OTHER" />
+    </loadData>
+  </changeSet>
+</databaseChangeLog>
