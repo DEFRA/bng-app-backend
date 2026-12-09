@@ -1,5 +1,15 @@
 import hapi from '@hapi/hapi'
 
+// The server checks its Postgres connection when it starts; these tests don't
+// need a database
+jest.mock('pg-pool', () =>
+  jest.fn().mockImplementation(() => ({
+    query: jest.fn().mockResolvedValue({ rows: [] }),
+    end: jest.fn().mockResolvedValue(),
+    on: jest.fn()
+  }))
+)
+
 describe('#startServer', () => {
   let createServerSpy
   let hapiServerSpy

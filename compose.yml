@@ -21,6 +21,51 @@ services:
     networks:
       - cdp-tenant
 
+  postgis:
+    image: postgis/postgis:16-3.5-alpine
+    # postgis/postgis publishes amd64 images only; this lets it run on Apple Silicon
+    platform: linux/amd64
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: bng_app_backend
+    healthcheck:
+      test:
+        ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d bng_app_backend']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - postgis-data:/var/lib/postgresql/data
+    networks:
+      - cdp-tenant
+
+  # Applies changelog/ to the local database, as Apply Changelog does on CDP.
+  # Run `npm run db:unzip-boundary-data` first: changelog/db.changelog-1.1.xml
+  # loads the unzipped boundary data. Changesets already applied are skipped.
+  liquibase:
+    build: compose/liquibase
+    depends_on:
+      postgis:
+        condition: service_healthy
+    volumes:
+      - ./changelog:/liquibase/changelog:ro
+    # Uses the same arguments as CDP's example compose.yml, so it records the
+    # same changelog file names. Unlike the example, it runs Liquibase
+    # directly: this image's own entrypoint would change into changelog/ first
+    # and not find changelog/db.changelog.xml.
+    entrypoint: ['/liquibase/liquibase']
+    command:
+      - --url=jdbc:postgresql://postgis:5432/bng_app_backend
+      - --username=postgres
+      - --password=password
+      - --changelog-file=changelog/db.changelog.xml
+      - update
+    networks:
+      - cdp-tenant
+
   ################################################################################
 
   bng-app-backend:
@@ -34,11 +79,15 @@ services:
     depends_on:
       floci:
         condition: service_healthy
+      liquibase:
+        condition: service_completed_successfully
     env_file:
       - 'compose/aws.env'
     environment:
       PORT: 3001
       NODE_ENV: development
+      DB_HOST: postgis
+      DB_LOCAL_PASSWORD: password
     networks:
       - cdp-tenant
     volumes:
@@ -46,6 +95,9 @@ services:
       - ./package.json:/home/node/package.json
 
 ################################################################################
+
+volumes:
+  postgis-data:
 
 networks:
   cdp-tenant:

@@ -32,6 +32,7 @@
   "license": "OGL-UK-3.0",
   "dependencies": {
     "@aws-sdk/credential-providers": "3.1152.0",
+    "@aws-sdk/rds-signer": "3.1152.0",
     "@defra/cdp-auditing": "0.7.0",
     "@defra/cdp-metrics": "0.6.1",
     "@defra/hapi-secure-context": "0.4.0",
@@ -45,6 +46,8 @@
     "hapi-pino": "13.0.0",
     "hapi-pulse": "4.0.0",
     "joi": "18.2.9",
+    "pg": "8.23.1",
+    "pg-pool": "3.14.0",
     "pino": "10.4.0",
     "pino-pretty": "13.2.0"
   },

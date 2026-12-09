@@ -73,6 +73,57 @@ export const config = convict({
         : ['req', 'res', 'responseTime']
     }
   },
+  awsRegion: {
+    doc: 'AWS region',
+    format: String,
+    default: 'eu-west-2',
+    env: 'AWS_REGION'
+  },
+  postgres: {
+    host: {
+      doc: 'Postgres host: the writer endpoint on CDP',
+      format: String,
+      default: 'localhost',
+      env: 'DB_HOST'
+    },
+    port: {
+      doc: 'Postgres port',
+      format: 'port',
+      default: 5432,
+      env: 'DB_PORT'
+    },
+    database: {
+      doc: 'Postgres database',
+      format: String,
+      default: 'bng_app_backend',
+      env: 'DB_DATABASE'
+    },
+    user: {
+      doc: 'Postgres user',
+      format: String,
+      default: 'postgres',
+      env: 'DB_USER'
+    },
+    iamAuthentication: {
+      doc: 'Log in to Postgres with an IAM token from RDS. Off for local development',
+      format: Boolean,
+      default: isProduction,
+      env: 'DB_IAM_AUTHENTICATION'
+    },
+    localPassword: {
+      doc: 'Postgres password for local development, used when iamAuthentication is off',
+      format: String,
+      default: '',
+      sensitive: true,
+      env: 'DB_LOCAL_PASSWORD'
+    },
+    ssl: {
+      doc: 'Connect to Postgres with TLS, using the certificates loaded by secureContext. Off for local development',
+      format: Boolean,
+      default: isProduction,
+      env: 'DB_SSL'
+    }
+  },
   httpProxy: {
     doc: 'HTTP Proxy URL',
     format: String,

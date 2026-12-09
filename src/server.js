@@ -6,6 +6,7 @@ import { requestLogger } from '#/plugins/request-logger.js'
 import { failAction } from '#/common/helpers/fail-action.js'
 import { pulse } from '#/plugins/pulse.js'
 import { requestTracing } from '#/plugins/request-tracing.js'
+import { postgres } from '#/plugins/postgres.js'
 import { metrics } from '@defra/cdp-metrics'
 
 export async function createServer() {
@@ -39,6 +40,9 @@ export async function createServer() {
   // requestLogger  - automatically logs incoming requests
   // requestTracing - trace header logging and propagation
   // secureContext  - loads CA certificates from environment config
+  // postgres       - Postgres connection pool, as server.pg and request.pg.
+  //                  Must come after secureContext, which loads the RDS
+  //                  certificates it uses for TLS
   // pulse          - provides shutdown handlers
   // router         - routes used in the app
   await server.register([
@@ -46,6 +50,13 @@ export async function createServer() {
     requestTracing,
     metrics,
     secureContext,
+    {
+      plugin: postgres.plugin,
+      options: {
+        ...config.get('postgres'),
+        region: config.get('awsRegion')
+      }
+    },
     pulse,
     router
   ])
