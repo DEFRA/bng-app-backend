@@ -1,16 +1,12 @@
-module.exports = {
+// Settings shared by both groups of tests
+const project = {
   testEnvironment: 'node',
-  testMatch: ['<rootDir>/src/**/*.test.js'],
   // Before each test, forget every mock's calls and return values, and put
   // back the real functions jest.spyOn replaced, so no test depends on what
   // an earlier one set up
   clearMocks: true,
   resetMocks: true,
   restoreMocks: true,
-  collectCoverage: true,
-  collectCoverageFrom: ['<rootDir>/src/**/*.js'],
-  coverageDirectory: '<rootDir>/coverage',
-  coverageReporters: ['text', 'lcov'],
   moduleNameMapper: {
     '^#/(.*)$': '<rootDir>/src/$1'
   },
@@ -19,4 +15,26 @@ module.exports = {
   },
   // CDP's @defra packages are ES modules only, so Babel must convert them too
   transformIgnorePatterns: ['/node_modules/(?!@defra/)']
+}
+
+module.exports = {
+  collectCoverage: true,
+  collectCoverageFrom: ['<rootDir>/src/**/*.js', '!<rootDir>/src/**/*.test.js'],
+  coverageDirectory: '<rootDir>/coverage',
+  coverageReporters: ['text', 'lcov'],
+  // Two groups, chosen with --selectProjects. "unit" needs no database.
+  // "db" needs the test database that scripts/test-with-db.sh starts.
+  projects: [
+    {
+      ...project,
+      displayName: 'unit',
+      testMatch: ['<rootDir>/src/**/*.test.js'],
+      testPathIgnorePatterns: ['/node_modules/', '\\.db\\.test\\.js$']
+    },
+    {
+      ...project,
+      displayName: 'db',
+      testMatch: ['<rootDir>/src/**/*.db.test.js']
+    }
+  ]
 }
