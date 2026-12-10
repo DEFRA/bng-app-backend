@@ -14,10 +14,6 @@ import { databaseError } from '#/test-helpers/postgres.js'
 
 jest.mock('#/db/db-queries.js')
 
-// The server checks its Postgres connection when it is created; these tests
-// mock the queries, so they give it a fake pool instead of a database
-jest.mock('pg-pool', () => require('#/test-helpers/postgres.js').mockPgPool)
-
 describe('Get Applications', () => {
   let server
 
