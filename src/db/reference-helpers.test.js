@@ -1,6 +1,7 @@
 // Copied from bng-service-migration
 // packages/azure-functions/Shared/__tests__/reference-helpers.spec.js
-// Changes: import path.
+// Changes: removed afterEach mock clean-up (the Jest config does it); import
+// path.
 import { randomReferenceString, retryDbOperation } from './reference-helpers.js'
 
 describe('randomReferenceString', () => {
@@ -21,10 +22,6 @@ describe('randomReferenceString', () => {
 const mockQuery = jest.fn()
 
 describe('retry', () => {
-  afterEach(() => {
-    jest.clearAllMocks()
-  })
-
   test('calls query function once and returns result if successful', async () => {
     const mockResult = 'success'
     mockQuery.mockResolvedValue(mockResult)

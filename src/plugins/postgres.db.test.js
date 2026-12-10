@@ -1,28 +1,16 @@
-import Hapi from '@hapi/hapi'
-import { config } from '#/config.js'
-import { postgres } from './postgres.js'
+import {
+  startTestDatabaseServer,
+  testDatabaseTimeout
+} from '#/test-helpers/test-database.js'
 
 // Runs against the test database started by scripts/test-with-db.sh, with
 // the changelog and boundary data applied
 describe('#postgres with a database', () => {
   let server
 
-  // Initialising the server runs the plugin's connection check. The timeout
-  // is longer than the plugin's 10 second connection timeout, so a database
-  // that can't be reached fails with the connection error, not a Jest timeout
   beforeAll(async () => {
-    server = Hapi.server()
-    server.decorate('server', 'logger', {
-      info: jest.fn(),
-      warn: jest.fn(),
-      error: jest.fn()
-    })
-    await server.register({
-      plugin: postgres.plugin,
-      options: config.get('postgres')
-    })
-    await server.initialize()
-  }, 15000)
+    server = await startTestDatabaseServer()
+  }, testDatabaseTimeout)
 
   afterAll(async () => {
     await server.stop()

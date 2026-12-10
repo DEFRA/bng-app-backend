@@ -19,7 +19,11 @@ const project = {
 
 module.exports = {
   collectCoverage: true,
-  collectCoverageFrom: ['<rootDir>/src/**/*.js', '!<rootDir>/src/**/*.test.js'],
+  collectCoverageFrom: [
+    '<rootDir>/src/**/*.js',
+    '!<rootDir>/src/**/*.test.js',
+    '!<rootDir>/src/test-helpers/**'
+  ],
   coverageDirectory: '<rootDir>/coverage',
   coverageReporters: ['text', 'lcov'],
   // Two groups, chosen with --selectProjects. "unit" needs no database.

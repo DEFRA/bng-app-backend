@@ -1,7 +1,8 @@
 // Copied from bng-service-migration
 // packages/azure-functions/Shared/__tests__/db-queries.spec.js
 // Changes: removed the bng. schema prefix; left out the tests for the queries
-// left out of db-queries.js; import replaces require; import path.
+// left out of db-queries.js; removed afterEach mock clean-up (the Jest config
+// does it); import replaces require; import path.
 import {
   createApplicationReference,
   saveApplicationSession,
@@ -13,6 +14,11 @@ import {
   createCreditsAppReference
 } from './db-queries.js'
 import * as helpers from './reference-helpers.js'
+
+// These tests compare each query's SQL with a copy, so they can't tell
+// whether a query matches the schema: db-queries.db.test.js checks that
+// against a real database. They're kept to show BNG's old tests still pass
+// on the new code base.
 
 const expectedInsertStatement = `
   INSERT INTO
@@ -85,10 +91,6 @@ const expectedGetApplicationStatusesByContactIdAndOrganisationIdAndApplicationTy
 `
 
 describe('Database queries', () => {
-  afterEach(() => {
-    jest.restoreAllMocks()
-  })
-
   describe('createApplicationReference', () => {
     it('Should be a function', () => {
       expect(typeof createApplicationReference).toBe('function')

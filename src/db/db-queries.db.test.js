@@ -1,8 +1,9 @@
 // New file, closing a testing gap in bng-service-migration
 import { randomUUID } from 'node:crypto'
-import Hapi from '@hapi/hapi'
-import { config } from '#/config.js'
-import { postgres } from '#/plugins/postgres.js'
+import {
+  startTestDatabaseServer,
+  testDatabaseTimeout
+} from '#/test-helpers/test-database.js'
 import submissionStatuses from '#/common/application-statuses.js'
 import {
   createApplicationReference,
@@ -28,22 +29,11 @@ describe('Database queries against a database', () => {
   let server
   let db
 
-  // Longer than the plugin's 10 second connection timeout, so a database
-  // that can't be reached fails with the connection error, not a Jest timeout
   beforeAll(async () => {
-    server = Hapi.server()
-    server.decorate('server', 'logger', {
-      info: jest.fn(),
-      warn: jest.fn(),
-      error: jest.fn()
-    })
-    await server.register({
-      plugin: postgres.plugin,
-      options: config.get('postgres')
-    })
+    server = await startTestDatabaseServer()
     // The pool routes get as request.pg
     db = server.pg
-  }, 15000)
+  }, testDatabaseTimeout)
 
   afterAll(async () => {
     await server.stop()
@@ -242,9 +232,23 @@ describe('Database queries against a database', () => {
         received,
         submissionStatuses.submitted
       ])
-      // Another organisation's application, and another type, are left out
-      await newRegistration(contactId, randomUUID())
-      await createCreditsAppReference(db, [contactId, 'CreditsPurchase', null])
+      // Another organisation's application, and another type, are left out.
+      // Each has a saved session and a status, so the joins in both halves
+      // of the query keep them, and only the filters can leave them out.
+      const otherOrganisation = await newRegistration(contactId, randomUUID())
+      const creditsResult = await createCreditsAppReference(db, [
+        contactId,
+        'CreditsPurchase',
+        null
+      ])
+      const credits = creditsResult.rows[0].application_reference
+      for (const reference of [otherOrganisation, credits]) {
+        await saveApplicationSession(db, [reference, JSON.stringify({})])
+        await insertApplicationStatus(db, [
+          reference,
+          submissionStatuses.submitted
+        ])
+      }
 
       const result =
         await getApplicationStatusesByContactIdAndOrganisationIdAndApplicationType(
