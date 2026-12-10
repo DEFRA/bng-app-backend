@@ -7,7 +7,8 @@ import { postgres } from './postgres.js'
 describe('#postgres with a database', () => {
   let server
 
-  // Longer than the plugin's 10 second connection timeout, so a database
+  // Initialising the server runs the plugin's connection check. The timeout
+  // is longer than the plugin's 10 second connection timeout, so a database
   // that can't be reached fails with the connection error, not a Jest timeout
   beforeAll(async () => {
     server = Hapi.server()
@@ -20,6 +21,7 @@ describe('#postgres with a database', () => {
       plugin: postgres.plugin,
       options: config.get('postgres')
     })
+    await server.initialize()
   }, 15000)
 
   afterAll(async () => {

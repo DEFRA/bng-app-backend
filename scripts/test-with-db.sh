@@ -14,9 +14,11 @@ cd "${repo_root}"
 compose=(docker compose --project-name "bng-app-backend-test-$$"
   --file compose.yml --file compose.test.yml)
 
-# A failed clean-up only warns, so it can't turn a passing run into a failure
+# Also removes the Liquibase image built for this run, which is named after
+# the project. A failed clean-up only warns, so it can't turn a passing run
+# into a failure
 cleanup() {
-  "${compose[@]}" down --volumes --remove-orphans ||
+  "${compose[@]}" down --volumes --remove-orphans --rmi local ||
     echo "Could not remove the test database (Compose project bng-app-backend-test-$$)" >&2
 }
 trap cleanup EXIT
