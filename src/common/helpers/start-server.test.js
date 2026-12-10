@@ -1,16 +1,8 @@
 import hapi from '@hapi/hapi'
 
 // The server checks its Postgres connection when it starts; these tests don't
-// need a database. A plain class, not a jest.fn, so resetMocks leaves it alone.
-jest.mock(
-  'pg-pool',
-  () =>
-    class FakePool {
-      query = async () => ({ rows: [] })
-      end = async () => {}
-      on() {}
-    }
-)
+// need a database
+jest.mock('pg-pool')
 
 describe('#startServer', () => {
   let createServerSpy

@@ -1,0 +1,22 @@
+# Changes to compose.yml for the database tests. scripts/test-with-db.sh runs
+# the two together under a project name of its own for each run, so the test
+# database is separate from the local development one, and several test runs
+# can happen at once.
+services:
+  postgis:
+    # Docker picks a free host port, so runs don't clash with each other or
+    # with the development database on 5432. The script asks Compose which
+    # port it got.
+    ports: !override
+      - '5432'
+    # Kept in memory and thrown away afterwards, so every run starts empty
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/postgresql/data
+
+networks:
+  # compose.yml gives its network a fixed name. Removing it gives each run a
+  # network named after its own project, so Liquibase can reach only that
+  # run's database as "postgis".
+  cdp-tenant:
+    name: !reset null

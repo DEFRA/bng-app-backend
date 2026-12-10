@@ -14,7 +14,7 @@
     "docker:dev": "npm run dev",
     "format": "prettier --write \"**/*.{cjs,js,json,md}\"",
     "format:check": "prettier --check \"**/*.{cjs,js,json,md}\"",
-    "git:pre-commit-hook": "gitleaks git --staged --redact && npm run security-audit && npm run format:check && npm run lint && npm test",
+    "git:pre-commit-hook": "gitleaks git --staged --redact && npm run security-audit && npm run format:check && npm run lint && npm run test:unit",
     "lint": "eslint --cache --cache-strategy content \"**/*.{cjs,js}\"",
     "lint:fix": "npm run lint -- --fix",
     "security-audit": "npm audit --audit-level=critical",
@@ -22,8 +22,10 @@
     "server:watch": "node --watch --inspect=0.0.0.0 --env-file-if-exists=.env ./src",
     "setup:husky": "node -e \"try { (await import('husky')).default() } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e }\" --input-type module",
     "start": "NODE_ENV=production node . --env-file-if-exists=.env",
-    "test": "TZ=UTC jest --runInBand",
-    "test:watch": "TZ=UTC jest --watch --coverage=false"
+    "test": "scripts/test-with-db.sh",
+    "test:db": "scripts/test-with-db.sh --coverage=false --selectProjects db",
+    "test:unit": "TZ=UTC jest --runInBand --selectProjects unit",
+    "test:watch": "TZ=UTC jest --watch --coverage=false --selectProjects unit"
   },
   "imports": {
     "#/*": "./src/*"
