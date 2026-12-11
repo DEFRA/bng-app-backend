@@ -134,6 +134,16 @@ To update dependencies use [npm-check-updates](https://github.com/raineorshine/n
 ncu --interactive --format group
 ```
 
+### xlsx
+
+`@defra/bng-metric-service` reads metric files with `xlsx`, which isn't on the npm registry: its makers publish it only
+from `cdn.sheetjs.com`. npm 12 refuses packages from outside the registry unless they're named in our own
+`package.json`, so `xlsx` is listed there too, with the same URL as the metric package asks for, and `.npmrc` sets
+`allow-remote=root`. Any other package that asks for a URL is still refused.
+
+When updating `@defra/bng-metric-service`, check which `xlsx` URL its `package.json` asks for, and change ours to
+match. If they differ, npm installs a second copy for the metric package, and refuses it.
+
 ### Formatting
 
 #### Windows prettier issue
