@@ -1,3 +1,5 @@
+// New file, tests the Postgres plugin
+
 import Hapi from '@hapi/hapi'
 import Pool from 'pg-pool'
 import { Signer } from '@aws-sdk/rds-signer'

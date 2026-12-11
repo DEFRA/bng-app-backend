@@ -1,4 +1,5 @@
 #!/bin/bash
+# New set-up file, runs the database tests
 # Runs Jest with a test database. Starts PostGIS from compose.yml (changed by
 # compose.test.yml), applies changelog/ with Liquibase, boundary data
 # included, runs Jest with any arguments given, then removes the database,

@@ -1,3 +1,4 @@
+# New set-up file, Gitleaks settings
 # Gitleaks config, used by the pre-commit git hook. See README.md.
 [extend]
 useDefault = true

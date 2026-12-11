@@ -1,3 +1,5 @@
+// New file, tests the Postgres plugin against a real database
+
 import {
   startTestDatabaseServer,
   testDatabaseTimeout

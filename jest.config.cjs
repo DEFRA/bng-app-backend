@@ -1,3 +1,5 @@
+// New set-up file, Jest settings, in place of the template's Vitest ones
+
 // Settings shared by both groups of tests
 const project = {
   testEnvironment: 'node',
