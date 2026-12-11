@@ -70,6 +70,18 @@ services:
     networks:
       - cdp-tenant
 
+  # Azure blob storage emulator. The uploaded files stay on Azure Blob until
+  # storage moves to S3; the backend reads metric files from here. Published on
+  # port 10010, not Azurite's usual 10000, so it can run alongside old BNG's
+  # local Azurite.
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.38.0
+    command: azurite-blob --blobHost 0.0.0.0
+    ports:
+      - '10010:10000'
+    networks:
+      - cdp-tenant
+
   ################################################################################
 
   bng-app-backend:
@@ -85,6 +97,8 @@ services:
         condition: service_healthy
       liquibase:
         condition: service_completed_successfully
+      azurite:
+        condition: service_started
     env_file:
       - 'compose/aws.env'
     environment:
@@ -92,6 +106,11 @@ services:
       NODE_ENV: development
       DB_HOST: postgis
       DB_LOCAL_PASSWORD: password
+      AZURE_STORAGE_ACCOUNT: devstoreaccount1
+      # Azurite's well-known key, kept out of the repo: Compose reads it from
+      # .env (gitignored). See README.md, "Azure blob storage".
+      AZURE_STORAGE_ACCESS_KEY: ${AZURE_STORAGE_ACCESS_KEY:-}
+      AZURE_BLOB_SERVICE_URL: http://azurite:10000/devstoreaccount1
     networks:
       - cdp-tenant
     volumes:
