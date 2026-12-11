@@ -1,3 +1,4 @@
+# New set-up file, gives the database tests their own PostGIS
 # Changes to compose.yml for the database tests. scripts/test-with-db.sh runs
 # the two together under a project name of its own for each run, so the test
 # database is separate from the local development one, and several test runs

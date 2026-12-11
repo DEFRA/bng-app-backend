@@ -1,4 +1,5 @@
 #!/bin/bash
+# New set-up file, unzips the boundary data for Liquibase
 # Unzips the England, Scotland and Wales boundary data into changelog/, where
 # Liquibase loads it (changelog/db.changelog-1.1.xml). The unzipped file is
 # gitignored. Run from anywhere; paths are relative to the repository root.

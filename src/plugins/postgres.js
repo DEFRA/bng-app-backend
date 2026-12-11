@@ -1,3 +1,6 @@
+// New file, connects to CDP's Postgres, in place of the Azure connection in
+// bng-service-migration
+
 import Pool from 'pg-pool'
 import { Signer } from '@aws-sdk/rds-signer'
 import { fromNodeProviderChain } from '@aws-sdk/credential-providers'

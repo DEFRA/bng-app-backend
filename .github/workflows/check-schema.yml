@@ -1,3 +1,5 @@
+# New set-up file, checks the Liquibase changelog applies to a new database
+
 name: Check Liquibase Schema
 
 # From CDP's docs ("How do I test my schema migrations?"); CDP's own
