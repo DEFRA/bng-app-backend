@@ -148,6 +148,16 @@ export const config = convict({
       env: 'AZURE_BLOB_SERVICE_URL'
     }
   },
+  serviceBus: {
+    connectionString: {
+      doc: "Connection string for Natural England's Service Bus, where submitted applications are sent until the move to SNS. Not set on CDP",
+      format: String,
+      nullable: true,
+      default: null,
+      sensitive: true,
+      env: 'SERVICE_BUS_CONNECTION_STRING'
+    }
+  },
   httpProxy: {
     doc: 'HTTP Proxy URL',
     format: String,
