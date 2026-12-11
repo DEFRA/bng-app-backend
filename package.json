@@ -23,8 +23,8 @@
     "server:watch": "node --watch --inspect=127.0.0.1 --env-file-if-exists=.env ./src",
     "setup:husky": "node -e \"try { (await import('husky')).default() } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e }\" --input-type module",
     "start": "NODE_ENV=production node . --env-file-if-exists=.env",
-    "test": "scripts/test-with-db.sh",
-    "test:db": "scripts/test-with-db.sh --coverage=false --selectProjects db",
+    "test": "scripts/integration-test.sh",
+    "test:integration": "scripts/integration-test.sh --coverage=false --selectProjects integration",
     "test:unit": "TZ=UTC jest --runInBand --selectProjects unit",
     "test:watch": "TZ=UTC jest --watch --coverage=false --selectProjects unit"
   },
