@@ -36,6 +36,8 @@
   "dependencies": {
     "@aws-sdk/credential-providers": "3.1152.0",
     "@aws-sdk/rds-signer": "3.1152.0",
+    "@azure/storage-blob": "12.26.0",
+    "@defra/bng-metric-service": "1.197.0",
     "@defra/cdp-auditing": "0.7.0",
     "@defra/cdp-metrics": "0.6.1",
     "@defra/hapi-secure-context": "0.4.0",

@@ -164,6 +164,40 @@ when it starts, and doesn't start if that fails. To run the service with `npm ru
 start the database first (`docker compose up -d liquibase`) and set `DB_LOCAL_PASSWORD=password`, for example in
 `.env`.
 
+### Azure blob storage
+
+`/api/processtrustedfile` reads uploaded metric files from Azure blob storage, where BNG's webapp puts them, until
+storage moves to S3. The code is in `src/storage/`. Locally, Compose runs Azurite, Microsoft's blob storage emulator.
+
+| Variable                   | Locally                                                       |
+| :------------------------- | :------------------------------------------------------------ |
+| `AZURE_STORAGE_ACCOUNT`    | `devstoreaccount1`, set in `compose.yml`                      |
+| `AZURE_STORAGE_ACCESS_KEY` | Azurite's well-known key, in `.env`                           |
+| `AZURE_BLOB_SERVICE_URL`   | `http://azurite:10000/devstoreaccount1`, set in `compose.yml` |
+
+Compose publishes Azurite on port 10010, not Azurite's usual 10000, so it can run alongside old BNG's local Azurite.
+
+The key is the same for every Azurite, and published by Microsoft in
+[Connect to Azurite](https://learn.microsoft.com/azure/storage/common/storage-connect-azurite#use-a-well-known-storage-account-and-key).
+It is kept out of the repo because it looks like a real key to the secret scanner. Put it in `.env` before starting
+Compose, which reads `.env` for the `${...}` values in `compose.yml`:
+
+```bash
+AZURE_STORAGE_ACCESS_KEY=<the account key from the page above>
+```
+
+Without it, the service still starts, but can't read files from Azurite.
+
+To run the service with `npm run dev` against the Compose Azurite, start Azurite first (`docker compose up -d azurite`)
+and put all three variables in `.env`, since `compose.yml` only sets the account and address for the service inside
+Compose:
+
+```bash
+AZURE_STORAGE_ACCOUNT=devstoreaccount1
+AZURE_STORAGE_ACCESS_KEY=<the account key from the page above>
+AZURE_BLOB_SERVICE_URL=http://localhost:10010/devstoreaccount1
+```
+
 ## API endpoints
 
 | Endpoint       | Description |
@@ -205,6 +239,7 @@ A local environment with:
 - Floci for AWS services (S3, SQS, SNS etc)
 - Redis
 - Postgres with PostGIS, and Liquibase, which applies `changelog/` to it
+- Azurite for Azure blob storage, until storage moves to S3 (needs `.env`: see "Azure blob storage")
 - This service.
 - A commented out frontend example.
 

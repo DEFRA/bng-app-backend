@@ -3,6 +3,7 @@ import { isPointInEnglandRoute } from '#/routes/is-point-in-england.js'
 import { getApplicationsRoute } from '#/routes/get-applications.js'
 import { getApplicationSessionRoute } from '#/routes/get-application-session.js'
 import { saveApplicationSessionRoute } from '#/routes/save-application-session.js'
+import { processTrustedFileRoute } from '#/routes/process-trusted-file.js'
 
 export const router = {
   plugin: {
@@ -13,7 +14,8 @@ export const router = {
         isPointInEnglandRoute,
         getApplicationsRoute,
         getApplicationSessionRoute,
-        saveApplicationSessionRoute
+        saveApplicationSessionRoute,
+        processTrustedFileRoute
       ])
     }
   }
