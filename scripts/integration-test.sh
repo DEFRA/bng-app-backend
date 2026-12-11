@@ -1,13 +1,13 @@
 #!/bin/bash
 # CDP Migration
-# New setup file in bng-app-backend: runs the database tests
+# New setup file in bng-app-backend: runs the integration tests
 
-# Runs Jest with a test database. Starts PostGIS from compose.yml (changed by
-# compose.test.yml), applies changelog/ with Liquibase, boundary data
-# included, runs Jest with any arguments given, then removes the database,
-# whether the tests passed or not. Each run has its own Compose project and
-# host port, so several runs can happen at once. Run from anywhere; paths are
-# relative to the repository root.
+# Runs Jest with the services the integration tests need: a test database.
+# Starts PostGIS from compose.yml (changed by compose.test.yml), applies
+# changelog/ with Liquibase, boundary data included, runs Jest with any
+# arguments given, then removes the database, whether the tests passed or not.
+# Each run has its own Compose project and host port, so several runs can
+# happen at once. Run from anywhere; paths are relative to the repository root.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

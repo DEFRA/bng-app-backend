@@ -5,9 +5,9 @@
  * New file in bng-service-migration: closing testing gap of the functions'
  *   database, which had no tests against a real database
  * Changes when moved: queries through the Postgres plugin's pool, not
- *   getDBConnection; scripts/test-with-db.sh applies the schema, not the test;
- *   removed the bng. schema prefix; renamed the describe block; test.each in
- *   place of it.each
+ *   getDBConnection; scripts/integration-test.sh applies the schema, not the
+ *   test; removed the bng. schema prefix; renamed the describe block;
+ *   test.each in place of it.each
  */
 
 import {
@@ -15,7 +15,7 @@ import {
   testDatabaseTimeout
 } from '#/test-helpers/test-database.js'
 
-// Runs against the test database started by scripts/test-with-db.sh, with
+// Runs against the test database started by scripts/integration-test.sh, with
 // the changelog and boundary data applied
 describe('#postgres with a database', () => {
   let server

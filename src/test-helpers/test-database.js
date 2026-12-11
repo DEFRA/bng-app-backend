@@ -1,4 +1,9 @@
-// New file, starts the server the database tests query through
+/*
+ * CDP Migration
+ * New file in bng-app-backend: starts the server the database tests query
+ *   through
+ */
+
 import Hapi from '@hapi/hapi'
 import { config } from '#/config.js'
 import { postgres } from '#/plugins/postgres.js'
@@ -9,7 +14,7 @@ import { postgres } from '#/plugins/postgres.js'
 export const testDatabaseTimeout = 15000
 
 // A server with only the Postgres plugin, connected to the test database
-// started by scripts/test-with-db.sh. Initialising it runs the plugin's
+// started by scripts/integration-test.sh. Initialising it runs the plugin's
 // connection check, as starting the service does. Stop it with server.stop().
 export const startTestDatabaseServer = async () => {
   const server = Hapi.server()
