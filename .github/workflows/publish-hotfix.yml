@@ -32,6 +32,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      # The same npm as the Dockerfile's base image (3.2.8 has 12.2.2), not the
+      # npm 11 that comes with Node 24. Change the two together.
+      - name: Upgrade npm
+        run: npm install -g npm@12.2.2
+
       # Ensure tests pass. Add more checks if required
       - run: npm ci
       - run: npm test
