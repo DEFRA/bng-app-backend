@@ -206,6 +206,60 @@ AZURE_STORAGE_ACCESS_KEY=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVEr
 AZURE_BLOB_SERVICE_URL=http://localhost:10010/devstoreaccount1
 ```
 
+### Azure Service Bus
+
+The submit routes (`/api/processapplication`, `/api/processdeveloperapplication`,
+`/api/processcreditspurchaseapplication` and `/api/processcombinedcaseapplication`) send each submitted application to
+one of Natural England's Service Bus queues, until the move to SNS. The code is in `src/messaging/`.
+
+| Route                                    | Queue                      |
+| :--------------------------------------- | :------------------------- |
+| `/api/processapplication`                | `ne.bng.landowner.inbound` |
+| `/api/processdeveloperapplication`       | `ne.bng.developer.inbound` |
+| `/api/processcreditspurchaseapplication` | `ne.bng.order.inbound`     |
+| `/api/processcombinedcaseapplication`    | `ne.bng.combined.inbound`  |
+
+The connection string is `SERVICE_BUS_CONNECTION_STRING`. On CDP it isn't set, so submissions fail there until the
+move to SNS. The service still starts without it.
+
+Locally, Compose runs Microsoft's
+[Service Bus emulator](https://learn.microsoft.com/azure/service-bus-messaging/overview-emulator), with the SQL Server it
+uses for storage. `compose/servicebus-emulator/Config.json` declares the four queues. SQL Server needs about 2 GB of
+memory.
+
+Both are Microsoft software with their own licence terms: the
+[emulator's](https://github.com/Azure/azure-service-bus-emulator-installer/blob/main/EMULATOR_EULA.txt) and
+[SQL Server's](https://go.microsoft.com/fwlink/?LinkId=746388). To accept them, and to set the SQL Server password
+(upper and lower case letters, digits and symbols), put these in `.env` before starting Compose:
+
+```bash
+ACCEPT_EULA=Y
+MSSQL_SA_PASSWORD=<a password of your own>
+```
+
+Without them, the emulator and SQL Server stop straight away; the rest of Compose still runs, but submissions fail.
+
+The emulator takes up to a minute to start; until then, submissions fail. It keeps nothing when it restarts, and
+messages expire after an hour. Nothing reads the queues locally. Compose publishes it on this machine only, on ports
+5673 (AMQP) and 5301 (health check), not the usual 5672 and 5300, so it can run alongside old BNG's emulator.
+
+`compose.yml` sets the connection string for the service inside Compose. The emulator's key is the same for every
+emulator, and published by Microsoft in
+[Test locally with the emulator](https://learn.microsoft.com/azure/service-bus-messaging/test-locally-with-service-bus-emulator#choosing-the-right-connection-string)
+(the `SharedAccessKey` value). It is kept out of the repo because it looks like a real key to a secret scanner. Put it
+in `.env`:
+
+```bash
+SERVICE_BUS_EMULATOR_KEY=<the SharedAccessKey value from the page above>
+```
+
+To run the service with `npm run dev` against the Compose emulator, also put the whole connection string in `.env`,
+with `localhost:5673` as the endpoint, since `compose.yml` only sets it for the service inside Compose:
+
+```bash
+SERVICE_BUS_CONNECTION_STRING=Endpoint=sb://localhost:5673;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<the key>;UseDevelopmentEmulator=true;
+```
+
 ## API endpoints
 
 | Endpoint       | Description |
