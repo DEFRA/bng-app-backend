@@ -1,3 +1,15 @@
+/*
+ * CDP Migration
+ * Copied from bng-service-migration
+ * packages/azure-functions/Shared/__tests__/database.spec.js
+ * New file in bng-service-migration: closing testing gap of the functions'
+ *   database, which had no tests against a real database
+ * Changes when moved: queries through the Postgres plugin's pool, not
+ *   getDBConnection; scripts/test-with-db.sh applies the schema, not the test;
+ *   removed the bng. schema prefix; renamed the describe block; test.each in
+ *   place of it.each
+ */
+
 import {
   startTestDatabaseServer,
   testDatabaseTimeout
