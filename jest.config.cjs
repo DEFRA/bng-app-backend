@@ -1,3 +1,9 @@
+/*
+ * CDP Migration
+ * New setup file in bng-app-backend: Jest settings, in place of the
+ *   template's Vitest ones
+ */
+
 // Settings shared by both groups of tests
 const project = {
   testEnvironment: 'node',
