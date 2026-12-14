@@ -1,7 +1,8 @@
 /*
  * CDP Migration
  * New setup file in bng-app-backend: Jest settings, in place of the
- *   template's Vitest ones
+ *   template's Vitest ones; based on bng-service-migration's
+ *   packages/azure-functions/jest.config.cjs and jest.config.json
  */
 
 // Settings shared by both groups of tests
