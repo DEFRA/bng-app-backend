@@ -1,11 +1,11 @@
 # CDP Migration
 # New setup file in bng-app-backend: gives the integration tests their own
-#   PostGIS
+#   PostGIS and Azurite
 
 # Changes to compose.yml for the integration tests.
 # scripts/integration-test.sh runs the two together under a project name of
-# its own for each run, so the test database is separate from the local
-# development one, and several test runs can happen at once.
+# its own for each run, so the test services are separate from the local
+# development ones, and several test runs can happen at once.
 services:
   postgis:
     # Docker picks a free host port, so runs don't clash with each other or
@@ -17,6 +17,13 @@ services:
     volumes: !reset []
     tmpfs:
       - /var/lib/postgresql/data
+
+  azurite:
+    # A free host port, as for PostGIS, so runs don't clash with the
+    # development Azurite on 10010. Azurite keeps its files inside the
+    # container, so they go when the script removes it.
+    ports: !override
+      - '10000'
 
 networks:
   # compose.yml gives its network a fixed name. Removing it gives each run a
