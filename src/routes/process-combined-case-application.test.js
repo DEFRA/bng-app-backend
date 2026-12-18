@@ -14,8 +14,8 @@
  *   the output binding; checks the response is a string labelled as plain text;
  *   checks the queries get the service's pool; the no reference, duplicate,
  *   malformed content and failing query tests check the body the route
- *   returns; added tests for a failed send and the request size limit; test in
- *   place of it
+ *   returns; added tests for a failed send and the request size limit;
+ *   `test` in place of `it`
  */
 
 import { createServer } from '#/server.js'

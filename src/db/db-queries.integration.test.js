@@ -108,6 +108,15 @@ describe('Database queries against a database', () => {
         }
       ])
     })
+
+    // The credits purchase route passes no contact ID when the request has no
+    // reference (it reads applicant.contactId, where the webapp sends
+    // applicant.id). Its route test mocks this refusal; this checks it
+    test('refuses a reference with no contact ID', async () => {
+      await expect(
+        createCreditsAppReference(db, [undefined, 'CreditsPurchase', undefined])
+      ).rejects.toMatchObject({ code: '23502', column: 'contact_id' })
+    })
   })
 
   // Two random references can be the same, so both functions try again, with
