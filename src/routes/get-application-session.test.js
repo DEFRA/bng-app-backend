@@ -1,10 +1,16 @@
-// Copied from bng-service-migration
-// packages/azure-functions/GetApplicationSession/__tests__/index.spec.js
-// Changes: Hapi's server.inject in place of the fake Azure context; checks the
-// response is a string labelled as plain text, and the query's arguments; each
-// test has its own request; the session found has data in it, so it differs
-// from "not found"; added tests for no session found and for a failing query;
-// import paths.
+/*
+ * CDP Migration
+ * Copied from bng-service-migration
+ * packages/azure-functions/GetApplicationSession/__tests__/index.spec.js
+ * Changes in bng-service-migration: tests are async; mocks set with plain
+ *   imports, not isolateModulesAsync; checks the query's arguments; each test
+ *   has its own request; the session found has data in it, so it differs from
+ *   "not found"; added tests for no session found and for a failing query
+ * Changes when moved: Hapi's server.inject in place of the fake Azure context;
+ *   checks the response is a string labelled as plain text, and the pool the
+ *   query gets; `test` in place of `it`
+ */
+
 import { createServer } from '#/server.js'
 import { getApplicationSessionByReferenceContactIdAndApplicationType } from '#/db/db-queries.js'
 import { databaseError } from '#/test-helpers/postgres.js'
