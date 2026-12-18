@@ -34,7 +34,7 @@ module.exports = {
   coverageDirectory: '<rootDir>/coverage',
   coverageReporters: ['text', 'lcov'],
   // Two groups, chosen with --selectProjects. "unit" needs nothing else
-  // running. "integration" needs the test database that
+  // running. "integration" needs the test database and storage that
   // scripts/integration-test.sh starts.
   projects: [
     {
