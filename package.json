@@ -15,7 +15,7 @@
     "format": "prettier --write \"**/*.{cjs,js,json,md}\"",
     "format:check": "prettier --check \"**/*.{cjs,js,json,md}\"",
     "git:pre-commit-hook": "gitleaks git --staged --redact && npm run security-audit && npm run format:check && npm run lint && npm run lint:shell && npm run test:unit",
-    "lint": "eslint --cache --cache-strategy content \"**/*.{cjs,js}\"",
+    "lint": "eslint \"**/*.{cjs,js}\"",
     "lint:fix": "npm run lint -- --fix",
     "lint:shell": "git ls-files -z '*.sh' | xargs -0 -r shellcheck",
     "security-audit": "npm audit --audit-level=critical",
@@ -57,12 +57,16 @@
   "devDependencies": {
     "@babel/core": "7.29.16",
     "@babel/preset-env": "7.29.14",
+    "@types/jest": "29.5.14",
     "babel-jest": "29.7.0",
     "eslint": "9.39.5",
+    "eslint-plugin-jest": "29.17.5",
     "husky": "9.1.7",
     "jest": "29.7.0",
     "neostandard": "0.13.0",
     "npm-run-all": "4.1.5",
-    "prettier": "3.9.10"
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
   }
 }
