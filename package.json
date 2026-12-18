@@ -15,7 +15,7 @@
     "format": "prettier --write \"**/*.{cjs,js,json,md}\"",
     "format:check": "prettier --check \"**/*.{cjs,js,json,md}\"",
     "git:pre-commit-hook": "gitleaks git --staged --redact && npm run security-audit && npm run format:check && npm run lint && npm run lint:shell && npm run test:unit",
-    "lint": "eslint --cache --cache-strategy content \"**/*.{cjs,js}\"",
+    "lint": "eslint \"**/*.{cjs,js}\"",
     "lint:fix": "npm run lint -- --fix",
     "lint:shell": "git ls-files -z '*.sh' | xargs -0 -r shellcheck",
     "security-audit": "npm audit --audit-level=critical",
