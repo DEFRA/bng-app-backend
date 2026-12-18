@@ -5,6 +5,7 @@ Core delivery platform Node.js Backend Template.
 - [Requirements](#requirements)
   - [Node.js](#nodejs)
   - [Gitleaks](#gitleaks)
+  - [ShellCheck](#shellcheck)
 - [Local development](#local-development)
   - [Setup](#setup)
   - [Development](#development)
@@ -48,6 +49,15 @@ it from the [Gitleaks releases page](https://github.com/gitleaks/gitleaks/releas
 Homebrew (`brew install gitleaks`). It needs version 8.19 or later.
 
 If Gitleaks reports something that is not a secret, add it to the allowlist in `.gitleaks.toml`.
+
+### ShellCheck
+
+The pre-commit git hook and the pull request checks run [ShellCheck](https://www.shellcheck.net/) on the shell scripts
+(`npm run lint:shell`). Install it with a package manager, for example `apt install shellcheck` or
+`brew install shellcheck`. GitHub's Ubuntu runners already have it.
+
+If a warning is a false alarm, disable it for that line with a `# shellcheck disable=SCxxxx` comment, with a comment
+saying why it is safe.
 
 ## Local development
 
