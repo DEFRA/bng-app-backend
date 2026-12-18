@@ -1,13 +1,24 @@
-// Copied from bng-service-migration
-// packages/azure-functions/SaveApplicationSession/__tests__/index.spec.js
-// Changes: Hapi's server.inject in place of the fake Azure context; checks the
-// response is a string labelled as plain text, and the queries' arguments; left
-// out the storage queue checks (ADR-0019), so the two tests that differed only
-// in the queue setting are one; the new reference tests share one set of
-// checks, and the allocation one is inside the describe block; added new
-// reference tests with the requests the webapp sends, a project name test for
-// allocations, and tests for combined cases, the request size limit and a
-// failing query; import paths.
+/*
+ * CDP Migration
+ * Copied from bng-service-migration
+ * packages/azure-functions/SaveApplicationSession/__tests__/index.spec.js
+ * Changes in bng-service-migration: tests are async; mocks set with plain
+ *   imports, not isolateModulesAsync; checks the queries' arguments and the
+ *   session saved; removed the mocks of getProjectNameByApplicationReference, a
+ *   query that doesn't exist; the new reference tests send what the webapp
+ *   sends on a first save, one for each application type, in place of an empty
+ *   reference; the notification sent is checked in a test of its own; the
+ *   project name tests send a project name; added tests for project names of
+ *   allocations and combined cases, an application type the function doesn't
+ *   know and a failing query
+ * Changes when moved: Hapi's server.inject in place of the fake Azure context;
+ *   checks the response is a string labelled as plain text, and the pool the
+ *   queries get; left out the storage queue checks (ADR-0019), so the
+ *   notification test is left out, and the two tests that differed only in the
+ *   queue setting are one; added tests for the request size limit; test in
+ *   place of it
+ */
+
 import { randomUUID } from 'crypto'
 import { createServer } from '#/server.js'
 import {
@@ -60,12 +71,20 @@ describe('Save Application Session', () => {
   }
 
   // Each application type keeps its reference under its own key in the
-  // session. When that key is empty or missing, the route makes a new
-  // reference, stores it under that key, and returns it. Registrations,
-  // allocations and combined cases get references from
-  // createApplicationReference, credits purchases from
-  // createCreditsAppReference.
-  const newReferenceCases = [
+  // session. When that key is missing, the route makes a new reference, stores
+  // it under that key, and returns it. Registrations, allocations and combined
+  // cases get references from createApplicationReference, credits purchases
+  // from createCreditsAppReference.
+  //
+  // The requests are what the webapp sends on a journey's first save. Starting
+  // a journey clears the session and sets only the application type, so the
+  // first save has no reference key at all. Before saving, the webapp adds the
+  // contact ID, and the organisation ID when the user represents an
+  // organisation. It then stores the returned reference under the application
+  // type's key. See, in bng-service-migration:
+  // packages/webapp/src/utils/new-application.js
+  // packages/webapp/src/plugins/on-post-handler.js
+  test.each([
     {
       applicationType: 'Registration',
       referenceKey: 'application-reference',
@@ -94,90 +113,38 @@ describe('Save Application Session', () => {
       createReference: createApplicationReference,
       otherCreateReference: createCreditsAppReference
     }
-  ]
-
-  // Checks a new reference was made with the right query and arguments,
-  // returned, and saved under the application type's key
-  const expectNewReference = async (testCase, session, organisationId) => {
-    const { reference, referenceKey, createReference, otherCreateReference } =
-      testCase
-    createReference.mockResolvedValue({
-      rows: [{ application_reference: reference }]
-    })
-
-    const res = await postSession(session)
-
-    expect(res.statusCode).toEqual(200)
-    expect(res.payload).toEqual(`"${reference}"`)
-    expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
-    expect(createReference).toHaveBeenCalledTimes(1)
-    expect(createReference).toHaveBeenCalledWith(server.pg, [
-      'mock-contact-id',
-      testCase.applicationType,
-      organisationId
-    ])
-    expect(otherCreateReference).not.toHaveBeenCalled()
-    expect(savedSession(reference)).toEqual({
-      ...session,
-      [referenceKey]: reference
-    })
-  }
-
-  // The requests BNG's tests sent, kept so the tests match BNG's. They send
-  // the reference key as an empty string. The allocation request sends
-  // application-reference, the registration key, which the route ignores for
-  // an allocation; it gets a new reference because developer-app-reference is
-  // missing. A real allocation session never has application-reference.
-  describe("With the requests BNG's tests send", () => {
-    test.each([
-      {
-        ...newReferenceCases[0],
-        bngRequestKey: 'application-reference'
-      },
-      {
-        ...newReferenceCases[1],
-        bngRequestKey: 'application-reference'
-      },
-      {
-        ...newReferenceCases[2],
-        bngRequestKey: 'credits-purchase-application-reference'
+  ])(
+    'Should generate a reference when a valid $applicationType request with no reference is saved',
+    async (testCase) => {
+      const { reference, referenceKey, createReference, otherCreateReference } =
+        testCase
+      createReference.mockResolvedValue({
+        rows: [{ application_reference: reference }]
+      })
+      const session = {
+        'contact-id': 'mock-contact-id',
+        'application-type': testCase.applicationType,
+        'organisation-id': 'mock-organisation-id'
       }
-    ])(
-      'Should generate a reference when a valid $applicationType request is saved using a contact ID and application type',
-      async (testCase) => {
-        await expectNewReference(testCase, {
-          'contact-id': 'mock-contact-id',
-          'application-type': testCase.applicationType,
-          [testCase.bngRequestKey]: ''
-        })
-      }
-    )
-  })
 
-  // The requests the webapp sends on a journey's first save. Starting a
-  // journey clears the session and sets only the application type, so the
-  // first save has no reference key at all. Before saving, the webapp adds the
-  // contact ID, and the organisation ID when the user represents an
-  // organisation. It then stores the returned reference under the application
-  // type's key. See, in bng-service-migration:
-  // packages/webapp/src/utils/new-application.js
-  // packages/webapp/src/plugins/on-post-handler.js
-  describe('With the requests the webapp sends on the first save', () => {
-    test.each(newReferenceCases)(
-      'Should generate a reference when a valid $applicationType request with no reference is saved',
-      async (testCase) => {
-        await expectNewReference(
-          testCase,
-          {
-            'contact-id': 'mock-contact-id',
-            'application-type': testCase.applicationType,
-            'organisation-id': 'mock-organisation-id'
-          },
-          'mock-organisation-id'
-        )
-      }
-    )
-  })
+      const res = await postSession(session)
+
+      expect(res.statusCode).toEqual(200)
+      expect(res.payload).toEqual(`"${reference}"`)
+      expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
+      expect(createReference).toHaveBeenCalledTimes(1)
+      expect(createReference).toHaveBeenCalledWith(server.pg, [
+        'mock-contact-id',
+        testCase.applicationType,
+        'mock-organisation-id'
+      ])
+      expect(otherCreateReference).not.toHaveBeenCalled()
+      expect(savedSession(reference)).toEqual({
+        ...session,
+        [referenceKey]: reference
+      })
+    }
+  )
 
   test('Should update a project name when a valid request is saved using a contact ID and application type Allocation', async () => {
     const session = {
@@ -267,6 +234,37 @@ describe('Save Application Session', () => {
     expect(createCreditsAppReference).not.toHaveBeenCalled()
     expect(updateProjectName).not.toHaveBeenCalled()
     expect(savedSession(gainSiteReference)).toEqual(session)
+  })
+
+  // Records today's behaviour: with no reference key for the application type,
+  // the route makes a new reference every time, and saves it under the key
+  // "undefined"
+  test('Should save a new reference under the key "undefined" for an application type it doesn\'t know', async () => {
+    createApplicationReference.mockResolvedValue({
+      rows: [{ application_reference: gainSiteReference }]
+    })
+    const session = {
+      'contact-id': 'mock-contact-id',
+      'application-type': 'Unknown'
+    }
+
+    const res = await postSession(session)
+
+    expect(res.statusCode).toEqual(200)
+    expect(res.payload).toEqual(`"${gainSiteReference}"`)
+    expect(createApplicationReference).toHaveBeenCalledWith(server.pg, [
+      'mock-contact-id',
+      'Unknown',
+      undefined
+    ])
+    expect(updateProjectName).toHaveBeenCalledWith(server.pg, [
+      gainSiteReference,
+      undefined
+    ])
+    expect(savedSession(gainSiteReference)).toEqual({
+      ...session,
+      undefined: gainSiteReference
+    })
   })
 
   test('Should fail to save a request if a contact ID is missing, and do no db queries', async () => {
