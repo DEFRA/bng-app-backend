@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "module": "nodenext",
+    "target": "es2022",
+    "types": ["jest", "node"]
+  },
+  "include": ["**/*.test.js", "src/test-helpers/**/*.js"],
+  "exclude": ["**/node_modules"]
+}
