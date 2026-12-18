@@ -34,6 +34,7 @@ export default [
       // Only warnings in Jest's recommended rules, and lint doesn't fail on warnings
       'jest/no-disabled-tests': 'error',
       'jest/no-commented-out-tests': 'error',
+      'jest/expect-expect': 'error',
       // Most describe names are route constants, which the rule can't tell are strings
       'jest/valid-title': ['error', { ignoreTypeOfDescribeName: true }]
     }
