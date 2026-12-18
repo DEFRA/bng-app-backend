@@ -8,7 +8,7 @@
  *   "not found"; added tests for no session found and for a failing query
  * Changes when moved: Hapi's server.inject in place of the fake Azure context;
  *   checks the response is a string labelled as plain text, and the pool the
- *   query gets; test in place of it
+ *   query gets; `test` in place of `it`
  */
 
 import { createServer } from '#/server.js'

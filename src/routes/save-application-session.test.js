@@ -15,8 +15,8 @@
  *   checks the response is a string labelled as plain text, and the pool the
  *   queries get; left out the storage queue checks (ADR-0019), so the
  *   notification test is left out, and the two tests that differed only in the
- *   queue setting are one; added tests for the request size limit; test in
- *   place of it
+ *   queue setting are one; added tests for the request size limit; `test` in
+ *   place of `it`
  */
 
 import { randomUUID } from 'crypto'
@@ -237,8 +237,8 @@ describe('Save Application Session', () => {
   })
 
   // Records today's behaviour: with no reference key for the application type,
-  // the route makes a new reference every time, and saves it under the key
-  // "undefined"
+  // the route saves the reference under the key "undefined". It makes a new
+  // reference for every request that doesn't have that key
   test('Should save a new reference under the key "undefined" for an application type it doesn\'t know', async () => {
     createApplicationReference.mockResolvedValue({
       rows: [{ application_reference: gainSiteReference }]
