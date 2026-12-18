@@ -91,9 +91,9 @@ npm run dev
 
 There are two groups of tests:
 
-- **Unit tests** (`*.test.js`) mock the database, so they need nothing else running.
-- **Integration tests** (`*.integration.test.js`) run against real services: for now, PostGIS, to check the SQL against
-  the schema.
+- **Unit tests** (`*.test.js`) mock the database and storage, so they need nothing else running.
+- **Integration tests** (`*.integration.test.js`) run against real services: PostGIS, to check the SQL against the
+  schema, and Azurite, to check reading files from Azure blob storage.
 
 | Command                    | Runs                                 | Needs Docker |
 | :------------------------- | :----------------------------------- | :----------- |
@@ -102,11 +102,15 @@ There are two groups of tests:
 | `npm test`                 | Both, as the pull request check does | Yes          |
 | `npm run test:watch`       | The unit tests, again on each change | No           |
 
-`npm test` and `npm run test:integration` use `scripts/integration-test.sh`. It starts a test database from
+`npm test` and `npm run test:integration` use `scripts/integration-test.sh`. It starts Azurite and a test database from
 `compose.yml` with the changes in `compose.test.yml`, applies `changelog/` with Liquibase (boundary data included), runs
-the tests, then removes the database. Each run gets its own Compose project, network and a free port chosen by Docker,
-so it doesn't touch the development database on 5432, and several runs can happen at once. The pre-commit hook runs the
-unit tests only.
+the tests, then removes them. Each run gets its own Compose project, network and free ports chosen by Docker, so it
+doesn't touch the development database on 5432 or Azurite on 10010, and several runs can happen at once. The pre-commit
+hook runs the unit tests only.
+
+The Azurite tests need Azurite's key in `.env` (see "Azure blob storage"). The GitHub workflows get it from the
+repository secret `AZURE_STORAGE_TEST_ACCESS_KEY`, which holds the same published key. Without that secret, the Azurite
+tests fail there, and so does publishing.
 
 ### Production
 

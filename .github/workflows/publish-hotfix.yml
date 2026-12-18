@@ -35,6 +35,10 @@ jobs:
       # Ensure tests pass. Add more checks if required
       - run: npm ci
       - run: npm test
+        # Azurite's key, for the integration tests. A repository secret because
+        # it looks like a real key to the secret scanner: see README.md.
+        env:
+          AZURE_STORAGE_ACCESS_KEY: ${{ secrets.AZURE_STORAGE_TEST_ACCESS_KEY }}
 
       - name: Publish Hot Fix
         uses: DEFRA/cdp-build-action/build-hotfix@main
