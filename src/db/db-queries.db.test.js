@@ -1,5 +1,18 @@
-// New file, closing a testing gap in bng-service-migration
-import { randomUUID } from 'node:crypto'
+/*
+ * CDP Migration
+ * Copied from bng-service-migration
+ * packages/azure-functions/Shared/__tests__/database.spec.js
+ * New file in bng-service-migration: closing testing gap of the functions'
+ *   database and its queries, which had no tests against a real database
+ * Changes when moved: queries through the Postgres plugin's pool, not
+ *   getDBConnection; scripts/test-with-db.sh applies the schema, not the test,
+ *   so the test data isn't deleted; removed the bng. schema prefix; left out
+ *   the fn_is_point_in_england_27700 test, which is in postgres.db.test.js;
+ *   renamed the describe block; test and test.each in place of it and it.each;
+ *   removed afterEach mock clean-up (the Jest config does it)
+ */
+
+import crypto, { randomUUID } from 'node:crypto'
 import {
   startTestDatabaseServer,
   testDatabaseTimeout
@@ -86,6 +99,60 @@ describe('Database queries against a database', () => {
         }
       ])
     })
+  })
+
+  // Two random references can be the same, so both functions try again, with
+  // new random characters, when the reference they made is already taken
+  describe('when the reference is already taken', () => {
+    test.each([
+      {
+        name: 'createApplicationReference',
+        createReference: createApplicationReference,
+        prefix: 'BNGREG',
+        applicationType: 'Registration'
+      },
+      {
+        name: 'createCreditsAppReference',
+        createReference: createCreditsAppReference,
+        prefix: 'BNGCRD',
+        applicationType: 'CreditsPurchase'
+      }
+    ])(
+      '$name tries again with a new reference',
+      async ({ createReference, prefix, applicationType }) => {
+        const takenReference = `${prefix}-00000-A0000`
+        const otherContactId = randomUUID()
+        await db.query(
+          'INSERT INTO application_reference (application_reference, contact_id, application_type) VALUES ($1, $2, $3)',
+          [takenReference, otherContactId, applicationType]
+        )
+        // Each reference has 9 random characters: all '0' on the first try,
+        // then all '1'
+        const randomInt = jest.spyOn(crypto, 'randomInt')
+        for (let i = 0; i < 9; i++) {
+          randomInt.mockReturnValueOnce(0)
+        }
+        randomInt.mockReturnValue(1)
+        const contactId = randomUUID()
+
+        const result = await createReference(db, [
+          contactId,
+          applicationType,
+          null
+        ])
+
+        const newReference = `${prefix}-11111-A1111`
+        expect(result.rows).toEqual([{ application_reference: newReference }])
+        const stored = await db.query(
+          'SELECT application_reference, contact_id FROM application_reference WHERE application_reference = ANY($1) ORDER BY application_reference',
+          [[takenReference, newReference]]
+        )
+        expect(stored.rows).toEqual([
+          { application_reference: takenReference, contact_id: otherContactId },
+          { application_reference: newReference, contact_id: contactId }
+        ])
+      }
+    )
   })
 
   describe('saveApplicationSession', () => {

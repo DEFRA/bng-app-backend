@@ -1,8 +1,14 @@
-// Copied from bng-service-migration
-// packages/errors-lib/__tests__/duplicate-application-reference-error-spec.js
-// Changes: imports the error directly, not from errors.js; checks a new error
-// instead of one thrown and caught, so the test can't pass without checking;
-// test names fixed.
+/*
+ * CDP Migration
+ * Copied from bng-service-migration
+ * packages/errors-lib/__tests__/duplicate-application-reference-error-spec.js
+ * Changes in bng-service-migration: checks the error directly instead of in a
+ *   catch
+ * Changes when moved: imports the error directly, not from errors.js; checks
+ *   the error is an Error; renamed the mock reference; not async; test names
+ *   fixed
+ */
+
 import DuplicateApplicationReferenceError from './duplicate-application-reference-error.js'
 
 const applicationReference = 'mock application reference'
