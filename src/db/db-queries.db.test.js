@@ -81,6 +81,14 @@ describe('Database queries against a database', () => {
         }
       ])
     })
+
+    // The SaveApplicationSession route passes on any application type it's
+    // sent. Its route test mocks this refusal; this checks it
+    test("refuses an application type the database doesn't know", async () => {
+      await expect(
+        createApplicationReference(db, [randomUUID(), 'Unknown', null])
+      ).rejects.toMatchObject({ code: '22P02' })
+    })
   })
 
   describe('createCreditsAppReference', () => {

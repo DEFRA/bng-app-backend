@@ -9,8 +9,8 @@
  *   sends on a first save, one for each application type, in place of an empty
  *   reference; the notification sent is checked in a test of its own; the
  *   project name tests send a project name; added tests for project names of
- *   allocations and combined cases, an application type the function doesn't
- *   know and a failing query
+ *   allocations and combined cases, an application type the database refuses
+ *   and a failing query
  * Changes when moved: Hapi's server.inject in place of the fake Azure context;
  *   checks the response is a string labelled as plain text, and the pool the
  *   queries get; left out the storage queue checks (ADR-0019), so the
@@ -236,35 +236,32 @@ describe('Save Application Session', () => {
     expect(savedSession(gainSiteReference)).toEqual(session)
   })
 
-  // Records today's behaviour: with no reference key for the application type,
-  // the route saves the reference under the key "undefined". It makes a new
-  // reference for every request that doesn't have that key
-  test('Should save a new reference under the key "undefined" for an application type it doesn\'t know', async () => {
-    createApplicationReference.mockResolvedValue({
-      rows: [{ application_reference: gainSiteReference }]
-    })
-    const session = {
+  // Records today's behaviour: the route doesn't check the application type,
+  // so for a type it doesn't know it finds no reference and asks the database
+  // for a new one of that type. The database refuses it (application_type
+  // only allows the four types), and the caller gets a 400 with the database
+  // error's details. The mock refuses as the database does;
+  // db-queries.db.test.js checks the refusal is real
+  test("Should return the database error if the application type isn't one the database knows", async () => {
+    createApplicationReference.mockRejectedValue(databaseError())
+
+    const res = await postSession({
       'contact-id': 'mock-contact-id',
       'application-type': 'Unknown'
-    }
+    })
 
-    const res = await postSession(session)
-
-    expect(res.statusCode).toEqual(200)
-    expect(res.payload).toEqual(`"${gainSiteReference}"`)
+    expect(res.statusCode).toEqual(400)
+    expect(JSON.parse(res.payload)).toEqual({
+      code: 'XX000',
+      detail: 'mock database error detail'
+    })
     expect(createApplicationReference).toHaveBeenCalledWith(server.pg, [
       'mock-contact-id',
       'Unknown',
       undefined
     ])
-    expect(updateProjectName).toHaveBeenCalledWith(server.pg, [
-      gainSiteReference,
-      undefined
-    ])
-    expect(savedSession(gainSiteReference)).toEqual({
-      ...session,
-      undefined: gainSiteReference
-    })
+    expect(updateProjectName).not.toHaveBeenCalled()
+    expect(saveApplicationSession).not.toHaveBeenCalled()
   })
 
   test('Should fail to save a request if a contact ID is missing, and do no db queries', async () => {
