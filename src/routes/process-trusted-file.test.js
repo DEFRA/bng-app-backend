@@ -187,6 +187,10 @@ describe('Trusted file processing', () => {
     })
   })
 
+  // Records today's behaviour: developer and credits answer an unreadable or
+  // missing file with a 400 labelled UNKNOWN-UPLOAD-TYPE, though the upload
+  // type is known, and the webapp leaves the file in storage. Land answers
+  // with a 200 and an error message, and the webapp deletes the file
   describe.each(['developer-metric-upload', 'credits-metric-upload'])(
     'For %s',
     (uploadType) => {
