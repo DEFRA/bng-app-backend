@@ -1,10 +1,17 @@
-// Copied from bng-service-migration
-// packages/azure-functions/GetApplications/__tests__/index.spec.js
-// Changes: Hapi's server.inject in place of the fake Azure context; checks the
-// response is a string labelled as plain text, and the queries' arguments;
-// each test has its own request; failure tests check this route's queries; left
-// out the "no reference" test, as the route takes no reference; added a test
-// for a failing query; import paths.
+/*
+ * CDP Migration
+ * Copied from bng-service-migration
+ * packages/azure-functions/GetApplications/__tests__/index.spec.js
+ * Changes in bng-service-migration: tests are async; mocks set with plain
+ *   imports, not isolateModulesAsync; checks the queries' arguments; each test
+ *   has its own request; failure tests check this function's queries; removed
+ *   the "no reference" test, as the function takes no reference; added a test
+ *   for a failing query
+ * Changes when moved: Hapi's server.inject in place of the fake Azure context;
+ *   checks the response is a string labelled as plain text, and the pool the
+ *   queries get; `test` in place of `it`
+ */
+
 import { createServer } from '#/server.js'
 import {
   getApplicationCountByContactIdAndOrganisationId,
@@ -197,6 +204,9 @@ describe('Get Applications', () => {
     ).not.toHaveBeenCalled()
   })
 
+  // Records today's behaviour: a failing query gives a 400 with the database
+  // error's details in the body. A database failure isn't the caller's fault,
+  // and its details shouldn't leave the service
   test("Should return the database error's details if a query fails", async () => {
     getApplicationCountByContactIdAndOrganisationId.mockRejectedValue(
       databaseError()

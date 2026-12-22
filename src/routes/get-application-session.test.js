@@ -1,10 +1,16 @@
-// Copied from bng-service-migration
-// packages/azure-functions/GetApplicationSession/__tests__/index.spec.js
-// Changes: Hapi's server.inject in place of the fake Azure context; checks the
-// response is a string labelled as plain text, and the query's arguments; each
-// test has its own request; the session found has data in it, so it differs
-// from "not found"; added tests for no session found and for a failing query;
-// import paths.
+/*
+ * CDP Migration
+ * Copied from bng-service-migration
+ * packages/azure-functions/GetApplicationSession/__tests__/index.spec.js
+ * Changes in bng-service-migration: tests are async; mocks set with plain
+ *   imports, not isolateModulesAsync; checks the query's arguments; each test
+ *   has its own request; the session found has data in it, so it differs from
+ *   "not found"; added tests for no session found and for a failing query
+ * Changes when moved: Hapi's server.inject in place of the fake Azure context;
+ *   checks the response is a string labelled as plain text, and the pool the
+ *   query gets; `test` in place of `it`
+ */
+
 import { createServer } from '#/server.js'
 import { getApplicationSessionByReferenceContactIdAndApplicationType } from '#/db/db-queries.js'
 import { databaseError } from '#/test-helpers/postgres.js'
@@ -115,6 +121,9 @@ describe('Get Application Session', () => {
     ).not.toHaveBeenCalled()
   })
 
+  // Records today's behaviour: a failing query gives a 400 with the database
+  // error's details in the body. A database failure isn't the caller's fault,
+  // and its details shouldn't leave the service
   test("Should return the database error's details if the query fails", async () => {
     getApplicationSessionByReferenceContactIdAndApplicationType.mockRejectedValue(
       databaseError()
