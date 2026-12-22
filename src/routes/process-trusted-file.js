@@ -5,8 +5,25 @@
  * Changes in bng-service-migration: None
  * Changes when moved: Hapi route in place of an Azure function;
  *   request.logger in place of context.log; responses returned as strings;
- *   logs the upload type, not the whole request
+ *   logs the upload type, not the whole request; picks the processing
+ *   function from a fixed list of upload types, in place of importing a file
+ *   whose path is built from the request's upload type
  */
+
+import processMetricUpload from './helpers/process-metric-upload.js'
+import processDeveloperMetricUpload from './helpers/process-developer-metric-upload.js'
+import processCreditsMetricUpload from './helpers/process-credits-metric-upload.js'
+
+// A fixed list, so the caller can only choose one of these. BNG imported
+// `./helpers/process-${uploadType}.js`, so an upload type such as
+// `../../../../common/process-metric` loaded and ran another file. A Map, not
+// an object, so an upload type such as `constructor` doesn't find something
+// every object inherits.
+const processingFunctions = new Map([
+  ['metric-upload', processMetricUpload],
+  ['developer-metric-upload', processDeveloperMetricUpload],
+  ['credits-metric-upload', processCreditsMetricUpload]
+])
 
 export const processTrustedFileRoute = {
   method: 'POST',
@@ -16,9 +33,10 @@ export const processTrustedFileRoute = {
 
     let processingFunction
     try {
-      processingFunction = (
-        await import(`./helpers/process-${request.payload.uploadType}.js`)
-      ).default
+      processingFunction = processingFunctions.get(request.payload.uploadType)
+      if (!processingFunction) {
+        throw new Error('Unknown upload type')
+      }
       const result = await processingFunction(request.logger, request.payload)
       request.logger.info(`Processed ${request.payload.uploadType}`)
 
