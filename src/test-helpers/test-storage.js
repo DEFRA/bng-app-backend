@@ -18,7 +18,7 @@ const testBlobServiceClient = () => {
   const { account, accessKey, blobServiceUrl } = config.get('azureStorage')
   if (!accessKey) {
     throw new Error(
-      'AZURE_STORAGE_ACCESS_KEY is not set. Put Azurite\'s key in .env: see README.md, "Azure blob storage"'
+      'AZURE_STORAGE_ACCESS_KEY is not set. Run the integration tests with npm run test:integration, which sets it'
     )
   }
   return new BlobServiceClient(

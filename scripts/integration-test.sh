@@ -33,20 +33,21 @@ scripts/unzip-boundary-data.sh
 # Starts PostGIS first: Liquibase waits until it is healthy
 "${compose[@]}" run --rm liquibase
 
-# The host port Docker picked for a service, from output such as
-# 0.0.0.0:49153
-host_port() {
-  local address
-  address="$("${compose[@]}" port "$1" "$2")"
-  echo "${address##*:}"
-}
-db_port="$(host_port postgis 5432)"
-azurite_port="$(host_port azurite 10000)"
+# The host ports Docker picked, from output such as 0.0.0.0:49153. Each lookup
+# is assigned on its own line, so the script stops if it fails
+db_address="$("${compose[@]}" port postgis 5432)"
+db_port="${db_address##*:}"
+azurite_address="$("${compose[@]}" port azurite 10000)"
+azurite_port="${azurite_address##*:}"
+
+# Not a secret: every Azurite has this same account key, and Microsoft
+# publishes it, so it gives no access to real storage. .gitleaks.toml
+# allows it.
+# https://learn.microsoft.com/azure/storage/common/storage-connect-azurite#use-a-well-known-storage-account-and-key
+azurite_key='Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=='
 
 # Every database and storage setting is given, so none comes from the
-# developer's shell, except Azurite's key, which is kept out of the repo (see
-# README.md, "Azure blob storage"). Jest reads it from .env, as npm run dev
-# does; a setting given here wins over the same one in .env.
+# developer's shell
 DB_HOST=localhost \
   DB_PORT="${db_port}" \
   DB_DATABASE=bng_app_backend \
@@ -55,6 +56,6 @@ DB_HOST=localhost \
   DB_IAM_AUTHENTICATION=false \
   DB_SSL=false \
   AZURE_STORAGE_ACCOUNT=devstoreaccount1 \
+  AZURE_STORAGE_ACCESS_KEY="${azurite_key}" \
   AZURE_BLOB_SERVICE_URL="http://localhost:${azurite_port}/devstoreaccount1" \
-  TZ=UTC node --env-file-if-exists=.env node_modules/jest/bin/jest.js \
-  --runInBand "$@"
+  TZ=UTC npx jest --runInBand "$@"

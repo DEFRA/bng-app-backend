@@ -108,9 +108,8 @@ the tests, then removes them. Each run gets its own Compose project, network and
 doesn't touch the development database on 5432 or Azurite on 10010, and several runs can happen at once. The pre-commit
 hook runs the unit tests only.
 
-The Azurite tests need Azurite's key in `.env` (see "Azure blob storage"). The GitHub workflows get it from the
-repository secret `AZURE_STORAGE_TEST_ACCESS_KEY`, which holds the same published key. Without that secret, the Azurite
-tests fail there, and so does publishing.
+The script sets every database and storage setting itself, so the tests need nothing in `.env`. That includes Azurite's
+account key, which is not a secret (see "Azure blob storage").
 
 ### Production
 
@@ -188,29 +187,22 @@ storage moves to S3. The code is in `src/storage/`. Locally, Compose runs Azurit
 | Variable                   | Locally                                                       |
 | :------------------------- | :------------------------------------------------------------ |
 | `AZURE_STORAGE_ACCOUNT`    | `devstoreaccount1`, set in `compose.yml`                      |
-| `AZURE_STORAGE_ACCESS_KEY` | Azurite's well-known key, in `.env`                           |
+| `AZURE_STORAGE_ACCESS_KEY` | Azurite's well-known key, set in `compose.yml`                |
 | `AZURE_BLOB_SERVICE_URL`   | `http://azurite:10000/devstoreaccount1`, set in `compose.yml` |
 
 Compose publishes Azurite on port 10010, not Azurite's usual 10000, so it can run alongside old BNG's local Azurite.
 
 The key is the same for every Azurite, and published by Microsoft in
 [Connect to Azurite](https://learn.microsoft.com/azure/storage/common/storage-connect-azurite#use-a-well-known-storage-account-and-key).
-It is kept out of the repo because it looks like a real key to the secret scanner. Put it in `.env` before starting
-Compose, which reads `.env` for the `${...}` values in `compose.yml`:
-
-```bash
-AZURE_STORAGE_ACCESS_KEY=<the account key from the page above>
-```
-
-Without it, the service still starts, but can't read files from Azurite.
+It is not a secret, as it gives no access to real storage, so it is in `compose.yml` and `scripts/integration-test.sh`,
+and `.gitleaks.toml` allows that exact key.
 
 To run the service with `npm run dev` against the Compose Azurite, start Azurite first (`docker compose up -d azurite`)
-and put all three variables in `.env`, since `compose.yml` only sets the account and address for the service inside
-Compose:
+and put all three variables in `.env`, since `compose.yml` only sets them for the service inside Compose:
 
 ```bash
 AZURE_STORAGE_ACCOUNT=devstoreaccount1
-AZURE_STORAGE_ACCESS_KEY=<the account key from the page above>
+AZURE_STORAGE_ACCESS_KEY=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==
 AZURE_BLOB_SERVICE_URL=http://localhost:10010/devstoreaccount1
 ```
 
@@ -255,7 +247,7 @@ A local environment with:
 - Floci for AWS services (S3, SQS, SNS etc)
 - Redis
 - Postgres with PostGIS, and Liquibase, which applies `changelog/` to it
-- Azurite for Azure blob storage, until storage moves to S3 (needs `.env`: see "Azure blob storage")
+- Azurite for Azure blob storage, until storage moves to S3 (see "Azure blob storage")
 - This service.
 - A commented out frontend example.
 
