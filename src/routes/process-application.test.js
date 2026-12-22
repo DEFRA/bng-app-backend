@@ -190,6 +190,9 @@ describe('Processing an application', () => {
     expect(sendToQueue).not.toHaveBeenCalled()
   })
 
+  // Records today's behaviour: a failing query gives a 400 with the database
+  // error's details in the body. A database failure isn't the caller's fault,
+  // and its details shouldn't leave the service
   test('Should return the database error and send nothing if a query fails', async () => {
     getApplicationStatus.mockResolvedValue({ rows: [] })
     insertApplicationStatus.mockRejectedValue(databaseError())

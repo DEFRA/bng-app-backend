@@ -82,10 +82,11 @@ describe('Processing an application', () => {
     expect(sendToQueue).toHaveBeenCalledWith(queueName, message)
   }
 
-  // Records a latent bug: the route reads applicant.contactId, where the
-  // webapp sends applicant.id, so the reference is created with no contact
-  // ID, which the database refuses (contact_id is NOT NULL). Left as it is,
-  // as the webapp always sends a reference.
+  // Records today's behaviour: the route reads applicant.contactId, where
+  // the webapp sends applicant.id, so the reference is created with no
+  // contact ID, which the database refuses (contact_id is NOT NULL), and a
+  // submission without a reference fails. Left as it is, as the webapp always
+  // sends a reference.
   test('should fail to process an application without a reference number', async () => {
     const notNullError = Object.assign(
       new Error(
@@ -188,6 +189,9 @@ describe('Processing an application', () => {
     expect(sendToQueue).not.toHaveBeenCalled()
   })
 
+  // Records today's behaviour: a failing query gives a 400 with the database
+  // error's details in the body. A database failure isn't the caller's fault,
+  // and its details shouldn't leave the service
   test('Should return the database error and send nothing if a query fails', async () => {
     getApplicationStatus.mockResolvedValue({ rows: [] })
     insertApplicationStatus.mockRejectedValue(databaseError())
