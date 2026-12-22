@@ -12,7 +12,8 @@
  *   checks each response is sent as text; the 400 bodies are parsed, as the
  *   route returns them as strings; reads a copy of the 4.1 workbook without
  *   its macros or personal data (see __mock-data__/README.md); test in place
- *   of it
+ *   of it; tests that an upload type naming another file, or something every
+ *   object has, gets a 400
  */
 
 import fs from 'fs'
@@ -132,6 +133,27 @@ describe('Trusted file processing', () => {
     })
     expect(blobStorageConnector.downloadStreamIfExists).not.toHaveBeenCalled()
   })
+
+  // Security checks, not real upload types. BNG built the path of the module
+  // to run from the upload type (`./helpers/process-${uploadType}.js`), so
+  // `../../../../common/process-metric` climbed out of helpers/, loaded
+  // src/common/process-metric.js and returned a 200. The route now looks the
+  // upload type up in a fixed list. `constructor` checks that list is a Map:
+  // a plain object would find the constructor every object has, and call it.
+  test.each(['../../../../common/process-metric', 'constructor'])(
+    'Should return a 400 for the upload type %s, without reading storage',
+    async (uploadType) => {
+      const res = await postProcessTrustedFile({ ...request, uploadType })
+
+      expect(res.statusCode).toEqual(400)
+      expect(res.headers['content-type']).toEqual('text/plain; charset=utf-8')
+      expect(JSON.parse(res.payload)).toEqual({
+        code: 'UNKNOWN-UPLOAD-TYPE',
+        uploadType
+      })
+      expect(blobStorageConnector.downloadStreamIfExists).not.toHaveBeenCalled()
+    }
+  )
 
   describe('For a land metric', () => {
     test('Should return a 200 with an error message for an unreadable file', async () => {
