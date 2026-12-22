@@ -238,7 +238,10 @@ describe('Processing an application', () => {
     expect(sendToQueue).not.toHaveBeenCalled()
   })
 
-  // The message is sent after the database writes, and they aren't undone
+  // Records today's behaviour: the message is sent after the database writes,
+  // and they aren't undone if the send fails. The application is left marked
+  // as submitted, though Natural England never get it, and submitting it again
+  // is refused as a duplicate
   test('Should return 500 after the database writes if the message cannot be sent', async () => {
     getApplicationStatus.mockResolvedValue({ rows: [] })
     sendToQueue.mockRejectedValue(new Error('mock send error'))
