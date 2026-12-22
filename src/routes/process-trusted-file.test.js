@@ -7,13 +7,14 @@
  *   names; renamed test helpers to start with expect; replaced the tests,
  *   which only checked for a 200 and some body from a 4.0 workbook the
  *   function doesn't read, with tests of each response the webapp can get,
- *   including for files that can't be read or are missing
+ *   including for files that can't be read or are missing; added a test for a
+ *   request with no body
  * Changes when moved: Hapi's server.inject in place of the fake Azure context;
  *   checks each response is sent as text; the 400 bodies are parsed, as the
  *   route returns them as strings; reads a copy of the 4.1 workbook without
  *   its macros or personal data (see __mock-data__/README.md); test in place
  *   of it; tests that an upload type naming another file, or something every
- *   object has, gets a 400
+ *   object has, gets a 400; the test with no body expects a 500, not an error
  */
 
 import fs from 'fs'
@@ -154,6 +155,15 @@ describe('Trusted file processing', () => {
       expect(blobStorageConnector.downloadStreamIfExists).not.toHaveBeenCalled()
     }
   )
+
+  // Records today's behaviour: a request with no body is the caller's mistake,
+  // so it should get a 400. It gets a 500 because the payload is null, so
+  // reading its upload type throws before the route's error handling starts
+  test('Should return a 500 for a request with no body', async () => {
+    const res = await postProcessTrustedFile()
+
+    expect(res.statusCode).toEqual(500)
+  })
 
   describe('For a land metric', () => {
     test('Should return a 200 with an error message for an unreadable file', async () => {
