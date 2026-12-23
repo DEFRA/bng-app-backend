@@ -7,6 +7,7 @@ import { failAction } from '#/common/helpers/fail-action.js'
 import { pulse } from '#/plugins/pulse.js'
 import { requestTracing } from '#/plugins/request-tracing.js'
 import { postgres } from '#/plugins/postgres.js'
+import { serviceBus } from '#/plugins/service-bus.js'
 import { metrics } from '@defra/cdp-metrics'
 
 export async function createServer() {
@@ -43,6 +44,7 @@ export async function createServer() {
   // postgres       - Postgres connection pool, as server.pg and request.pg.
   //                  Must come after secureContext, which loads the RDS
   //                  certificates it uses for TLS
+  // serviceBus     - closes the Service Bus client when the server stops
   // pulse          - provides shutdown handlers
   // router         - routes used in the app
   await server.register([
@@ -57,6 +59,7 @@ export async function createServer() {
         region: config.get('awsRegion')
       }
     },
+    serviceBus,
     pulse,
     router
   ])

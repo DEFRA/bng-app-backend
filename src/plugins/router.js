@@ -4,6 +4,10 @@ import { getApplicationsRoute } from '#/routes/get-applications.js'
 import { getApplicationSessionRoute } from '#/routes/get-application-session.js'
 import { saveApplicationSessionRoute } from '#/routes/save-application-session.js'
 import { processTrustedFileRoute } from '#/routes/process-trusted-file.js'
+import { processApplicationRoute } from '#/routes/process-application.js'
+import { processDeveloperApplicationRoute } from '#/routes/process-developer-application.js'
+import { processCreditsPurchaseApplicationRoute } from '#/routes/process-credits-purchase-application.js'
+import { processCombinedCaseApplicationRoute } from '#/routes/process-combined-case-application.js'
 
 export const router = {
   plugin: {
@@ -15,7 +19,11 @@ export const router = {
         getApplicationsRoute,
         getApplicationSessionRoute,
         saveApplicationSessionRoute,
-        processTrustedFileRoute
+        processTrustedFileRoute,
+        processApplicationRoute,
+        processDeveloperApplicationRoute,
+        processCreditsPurchaseApplicationRoute,
+        processCombinedCaseApplicationRoute
       ])
     }
   }

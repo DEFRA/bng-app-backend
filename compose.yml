@@ -82,6 +82,47 @@ services:
     networks:
       - cdp-tenant
 
+  # CDP Migration
+  # Copied from bng-service-migration
+  # docker/service-bus-emulator.yml
+  # New setup file in bng-service-migration: runs the Service Bus emulator
+  #   locally
+  # Changes when moved: on the cdp-tenant network; ports 5673 and 5301, not
+  #   5672 and 5300; settings from .env; SQL Server pinned to a version, not
+  #   2022-latest
+
+  # Azure Service Bus emulator, standing in for Natural England's Service Bus
+  # until the move to SNS. The submit routes send to the queues declared in
+  # compose/servicebus-emulator/Config.json. It keeps nothing when it restarts.
+  # SQL Server needs about 2 GB of memory, and both need their licences
+  # accepted in .env. See README.md, "Azure Service Bus".
+  servicebus-emulator:
+    image: mcr.microsoft.com/azure-messaging/servicebus-emulator:2.0.1
+    # Published on ports that don't clash with old BNG's emulator
+    ports:
+      - '127.0.0.1:5673:5672'
+      - '127.0.0.1:5301:5300'
+    environment:
+      SQL_SERVER: servicebus-emulator-sql
+      ACCEPT_EULA: ${ACCEPT_EULA:-}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-}
+    volumes:
+      - ./compose/servicebus-emulator/Config.json:/ServiceBus_Emulator/ConfigFiles/Config.json:ro
+    depends_on:
+      - servicebus-emulator-sql
+    networks:
+      - cdp-tenant
+
+  # SQL Server, which the emulator uses for storage
+  servicebus-emulator-sql:
+    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: ${ACCEPT_EULA:-}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-}
+    networks:
+      - cdp-tenant
+
   ################################################################################
 
   bng-app-backend:
@@ -112,6 +153,9 @@ services:
       # allows it. See README.md, "Azure blob storage".
       AZURE_STORAGE_ACCESS_KEY: Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==
       AZURE_BLOB_SERVICE_URL: http://azurite:10000/devstoreaccount1
+      # The emulator's fixed key, kept out of the repo: Compose reads it from
+      # .env (gitignored). See README.md, "Azure Service Bus".
+      SERVICE_BUS_CONNECTION_STRING: Endpoint=sb://servicebus-emulator;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=${SERVICE_BUS_EMULATOR_KEY:-};UseDevelopmentEmulator=true;
     networks:
       - cdp-tenant
     volumes:
