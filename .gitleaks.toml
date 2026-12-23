@@ -9,3 +9,14 @@ paths = [
   '''coverage/''',
   '''package-lock\.json''',
 ]
+
+# Not a secret: every Azurite (Microsoft's storage emulator) has this same
+# account key, and Microsoft publishes it, so it gives no access to real
+# storage. Only this exact key is allowed; any other storage key is still
+# reported.
+# https://learn.microsoft.com/azure/storage/common/storage-connect-azurite#use-a-well-known-storage-account-and-key
+[[allowlists]]
+description = "Azurite's published account key"
+regexes = [
+  '''^Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==$''',
+]

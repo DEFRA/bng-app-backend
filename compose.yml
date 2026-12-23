@@ -107,9 +107,10 @@ services:
       DB_HOST: postgis
       DB_LOCAL_PASSWORD: password
       AZURE_STORAGE_ACCOUNT: devstoreaccount1
-      # Azurite's well-known key, kept out of the repo: Compose reads it from
-      # .env (gitignored). See README.md, "Azure blob storage".
-      AZURE_STORAGE_ACCESS_KEY: ${AZURE_STORAGE_ACCESS_KEY:-}
+      # Not a secret: every Azurite has this same account key, and Microsoft
+      # publishes it, so it gives no access to real storage. .gitleaks.toml
+      # allows it. See README.md, "Azure blob storage".
+      AZURE_STORAGE_ACCESS_KEY: Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==
       AZURE_BLOB_SERVICE_URL: http://azurite:10000/devstoreaccount1
     networks:
       - cdp-tenant
