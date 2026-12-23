@@ -124,6 +124,30 @@ export const config = convict({
       env: 'DB_SSL'
     }
   },
+  azureStorage: {
+    account: {
+      doc: 'Azure storage account that holds the uploaded files. Read until storage moves to S3',
+      format: String,
+      nullable: true,
+      default: null,
+      env: 'AZURE_STORAGE_ACCOUNT'
+    },
+    accessKey: {
+      doc: 'Access key for the Azure storage account',
+      format: String,
+      nullable: true,
+      default: null,
+      sensitive: true,
+      env: 'AZURE_STORAGE_ACCESS_KEY'
+    },
+    blobServiceUrl: {
+      doc: 'Azure blob storage address. Defaults to the account address in Azure; set for Azurite',
+      format: String,
+      nullable: true,
+      default: null,
+      env: 'AZURE_BLOB_SERVICE_URL'
+    }
+  },
   httpProxy: {
     doc: 'HTTP Proxy URL',
     format: String,
