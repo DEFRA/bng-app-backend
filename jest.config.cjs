@@ -33,19 +33,20 @@ module.exports = {
   ],
   coverageDirectory: '<rootDir>/coverage',
   coverageReporters: ['text', 'lcov'],
-  // Two groups, chosen with --selectProjects. "unit" needs no database.
-  // "db" needs the test database that scripts/test-with-db.sh starts.
+  // Two groups, chosen with --selectProjects. "unit" needs nothing else
+  // running. "integration" needs the test database that
+  // scripts/integration-test.sh starts.
   projects: [
     {
       ...project,
       displayName: 'unit',
       testMatch: ['<rootDir>/src/**/*.test.js'],
-      testPathIgnorePatterns: ['/node_modules/', '\\.db\\.test\\.js$']
+      testPathIgnorePatterns: ['/node_modules/', '\\.integration\\.test\\.js$']
     },
     {
       ...project,
-      displayName: 'db',
-      testMatch: ['<rootDir>/src/**/*.db.test.js']
+      displayName: 'integration',
+      testMatch: ['<rootDir>/src/**/*.integration.test.js']
     }
   ]
 }

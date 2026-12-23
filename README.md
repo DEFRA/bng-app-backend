@@ -92,19 +92,21 @@ npm run dev
 There are two groups of tests:
 
 - **Unit tests** (`*.test.js`) mock the database, so they need nothing else running.
-- **Database tests** (`*.db.test.js`) run against a real PostGIS, to check the SQL against the schema.
+- **Integration tests** (`*.integration.test.js`) run against real services: for now, PostGIS, to check the SQL against
+  the schema.
 
-| Command              | Runs                                 | Needs Docker |
-| :------------------- | :----------------------------------- | :----------- |
-| `npm run test:unit`  | The unit tests                       | No           |
-| `npm run test:db`    | The database tests                   | Yes          |
-| `npm test`           | Both, as the pull request check does | Yes          |
-| `npm run test:watch` | The unit tests, again on each change | No           |
+| Command                    | Runs                                 | Needs Docker |
+| :------------------------- | :----------------------------------- | :----------- |
+| `npm run test:unit`        | The unit tests                       | No           |
+| `npm run test:integration` | The integration tests                | Yes          |
+| `npm test`                 | Both, as the pull request check does | Yes          |
+| `npm run test:watch`       | The unit tests, again on each change | No           |
 
-`npm test` and `npm run test:db` use `scripts/test-with-db.sh`. It starts a test database from `compose.yml` with the
-changes in `compose.test.yml`, applies `changelog/` with Liquibase (boundary data included), runs the tests, then removes
-the database. Each run gets its own Compose project, network and a free port chosen by Docker, so it doesn't touch the
-development database on 5432, and several runs can happen at once. The pre-commit hook runs the unit tests only.
+`npm test` and `npm run test:integration` use `scripts/integration-test.sh`. It starts a test database from
+`compose.yml` with the changes in `compose.test.yml`, applies `changelog/` with Liquibase (boundary data included), runs
+the tests, then removes the database. Each run gets its own Compose project, network and a free port chosen by Docker,
+so it doesn't touch the development database on 5432, and several runs can happen at once. The pre-commit hook runs the
+unit tests only.
 
 ### Production
 
